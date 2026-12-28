@@ -428,7 +428,11 @@ for (const segment of segments) {
   const { stdout } = await run('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', segment.file]);
   at += Number(stdout);
 }
-await writeFile(path.join(OUT, 'capitulos-youtube.txt'), `${chapters.join('\n')}\n`);
+// YouTube ignora los capítulos si alguno dura menos de 10 s: la cartela inicial
+// absorbe el primer paso y el cierre queda dentro del último.
+const listed = chapters.filter((c) => !c.endsWith(' Sitúate en el mapa') && !c.endsWith(' Fin'));
+listed[0] = '0:00 Qué es Jincana y tu posición';
+await writeFile(path.join(OUT, 'capitulos-youtube.txt'), `${listed.join('\n')}\n`);
 
 await ffmpeg(['-i', master, '-vf', 'scale=1920:1080:flags=lanczos', '-c:v', 'libx264', '-preset', 'slow', '-crf', '23',
   '-pix_fmt', 'yuv420p', '-movflags', '+faststart', path.join(HERE, 'jincana-tutorial.mp4')]);

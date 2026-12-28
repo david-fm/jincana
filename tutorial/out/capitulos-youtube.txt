@@ -1,5 +1,4 @@
-0:00 Qué es Jincana
-0:06 Sitúate en el mapa
+0:00 Qué es Jincana y tu posición
 0:16 Marca un punto, y deshazlo si te equivocas
 0:29 Pista con foto y vista previa
 0:45 Pista de contraseña
@@ -10,4 +9,3 @@
 2:24 A jugar: carga el archivo
 2:39 Camina hasta el sitio y resuelve el acertijo
 3:03 ¡Encontrado!
-3:22 Fin
