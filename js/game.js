@@ -125,39 +125,47 @@ async function processFile(file) {
    ============================================ */
 
 function loadDemo() {
-  const demo = {
-    version: '1.0',
-    nombre: 'Jincana de Ejemplo',
-    localizaciones: [
-      {
-        id: 'demo-1',
-        pista: 'Busca la fuente más antigua de la plaza principal. Allí encontrarás la siguiente pista oculta.',
-        lat: 40.4168,
-        lng: -3.7038,
-        radio_metros: 20,
-        orden: 1,
-      },
-      {
-        id: 'demo-2',
-        pista: 'Sube las escaleras del edificio con la fachada azul. La respuesta está en la segunda planta.',
-        password: 'azul123',
-        lat: 40.418,
-        lng: -3.705,
-        radio_metros: 20,
-        orden: 2,
-      },
-      {
-        id: 'demo-3',
-        pista: 'El final está donde empieza todo: en la puerta de entrada del parque central.',
-        lat: 40.415,
-        lng: -3.702,
-        radio_metros: 20,
-        orden: 3,
-      },
-    ],
-  };
-  beginGame(demo, 'Jincana de ejemplo cargada.');
+  // La demo se lee de datos/ejemplo.jincana; sin servidor se usa la copia embebida
+  const message = 'Jincana de ejemplo cargada.';
+  fetch('datos/ejemplo.jincana')
+    .then((res) => (res.ok ? res.json() : Promise.reject(new Error('no disponible'))))
+    .then((data) => (validateJincanaData(data).valid ? data : DEMO_JINCANA))
+    .catch(() => DEMO_JINCANA)
+    .then((data) => beginGame(data, message));
 }
+
+/** Demo embebida: copia de datos/ejemplo.jincana. */
+const DEMO_JINCANA = {
+  version: '1.0',
+  nombre: 'Jincana de Ejemplo',
+  localizaciones: [
+    {
+      id: 'demo-1',
+      pista: 'Busca la fuente más antigua de la plaza principal. Allí encontrarás la siguiente pista oculta.',
+      lat: 40.4168,
+      lng: -3.7038,
+      radio_metros: 20,
+      orden: 1,
+    },
+    {
+      id: 'demo-2',
+      pista: 'Sube las escaleras del edificio con la fachada azul. La respuesta está en la segunda planta.',
+      password: 'azul123',
+      lat: 40.418,
+      lng: -3.705,
+      radio_metros: 20,
+      orden: 2,
+    },
+    {
+      id: 'demo-3',
+      pista: 'El final está donde empieza todo: en la puerta de entrada del parque central.',
+      lat: 40.415,
+      lng: -3.702,
+      radio_metros: 20,
+      orden: 3,
+    },
+  ],
+};
 
 async function beginGame(data, message) {
   const load = ++loadCount;
@@ -183,7 +191,10 @@ function startGame(requestGeolocation = true) {
   document.getElementById('victory-screen').classList.remove('active');
 
   // El mapa se creó oculto (tamaño 0): sin esto flyTo falla y el GPS no avanza
-  if (gameMap) gameMap.invalidateSize();
+  if (gameMap) {
+    gameMap.invalidateSize();
+    requestAnimationFrame(() => gameMap.invalidateSize());
+  }
 
   updateGameHeader();
   renderCurrentClue();
