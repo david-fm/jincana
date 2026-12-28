@@ -27,16 +27,6 @@ document.addEventListener('DOMContentLoaded', () => {
   if (saved && saved.jincanaData) {
     tryRestoreProgress(saved);
   }
-
-  const passwordInput = document.getElementById('clue-password-input');
-  if (passwordInput) {
-    passwordInput.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') {
-        e.preventDefault();
-        attemptUnlock();
-      }
-    });
-  }
 });
 
 function tryRestoreProgress(saved) {
@@ -188,30 +178,17 @@ function renderCurrentClue() {
   const sorted = sortLocations(jincanaData.localizaciones);
   if (currentIndex < 0 || currentIndex >= sorted.length) return;
   const loc = sorted[currentIndex];
-  const clueText = document.getElementById('clue-text');
-  const passwordPrompt = document.getElementById('clue-password-prompt');
-  const passwordInput = document.getElementById('clue-password-input');
-  const passwordError = document.getElementById('clue-password-error');
+  const locKey = loc.id || `${currentIndex}`;
 
-  passwordError.classList.add('hidden');
-  passwordInput.value = '';
-
-  if (loc.password) {
-    const locKey = loc.id || `${currentIndex}`;
-    if (unlockedPasswords[locKey]) {
-      clueText.textContent = loc.pista;
-      clueText.classList.remove('hidden');
-      passwordPrompt.classList.add('hidden');
-    } else {
-      clueText.classList.add('hidden');
-      passwordPrompt.classList.remove('hidden');
-      passwordInput.focus();
-    }
-  } else {
-    clueText.textContent = loc.pista;
-    clueText.classList.remove('hidden');
-    passwordPrompt.classList.add('hidden');
-  }
+  renderClueCard(document.getElementById('clue-card'), loc, {
+    unlocked: !!unlockedPasswords[locKey],
+    onUnlock: () => {
+      unlockedPasswords[locKey] = true;
+      saveGameState();
+      renderCurrentClue();
+      showToast('¡Pista desbloqueada!', 'success');
+    },
+  });
 }
 
 /* ============================================
@@ -429,13 +406,6 @@ function triggerArrival() {
     return;
   }
 
-  // Reset password unlock state for the new clue
-  const nextLoc = sorted[currentIndex];
-  const locKey = nextLoc.id || `${currentIndex}`;
-  if (nextLoc.password && !unlockedPasswords[locKey]) {
-    // Need to unlock again
-  }
-
   // Actualizar UI con siguiente pista
   updateGameHeader();
   renderCurrentClue();
@@ -513,36 +483,6 @@ async function resetProgress() {
     targetCircle = null;
   }
 }
-
-/* ============================================
-   Contraseña de pistas
-   ============================================ */
-
-function attemptUnlock() {
-  if (!jincanaData) return;
-  const sorted = sortLocations(jincanaData.localizaciones);
-  if (currentIndex < 0 || currentIndex >= sorted.length) return;
-  const loc = sorted[currentIndex];
-  if (!loc.password) return;
-
-  const input = document.getElementById('clue-password-input');
-  const error = document.getElementById('clue-password-error');
-  const entered = input.value;
-
-  if (entered === loc.password) {
-    const locKey = loc.id || `${currentIndex}`;
-    unlockedPasswords[locKey] = true;
-    error.classList.add('hidden');
-    renderCurrentClue();
-    showToast('¡Pista desbloqueada!', 'success');
-  } else {
-    error.classList.remove('hidden');
-    input.value = '';
-    input.focus();
-  }
-}
-
-// Allow Enter key to submit password
 
 /* ============================================
    Persistencia

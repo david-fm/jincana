@@ -86,9 +86,10 @@ function saveLocation() {
   const password = document.getElementById('loc-password').value.trim();
   const coords = getFormCoords();
   const radio = parseInt(document.getElementById('loc-radio').value) || 20;
+  const foto = getDraftPhoto() || undefined;
 
-  if (!pista) {
-    showToast('Escribe una pista para esta localización.', 'warning');
+  if (!pista && !foto) {
+    showToast('Escribe una pista o añade una foto.', 'warning');
     return;
   }
   if (!coords) {
@@ -103,6 +104,7 @@ function saveLocation() {
       locations[idx] = {
         ...locations[idx],
         pista,
+        foto,
         password: password || undefined,
         lat: coords.lat,
         lng: coords.lng,
@@ -118,6 +120,7 @@ function saveLocation() {
     const newLoc = {
       id: generateId(),
       pista,
+      foto,
       lat: coords.lat,
       lng: coords.lng,
       radio_metros: radio,
@@ -146,6 +149,8 @@ function editLocation(id) {
   document.getElementById('loc-lat').value = loc.lat.toFixed(6);
   document.getElementById('loc-lng').value = loc.lng.toFixed(6);
   document.getElementById('loc-radio').value = loc.radio_metros;
+  setDraftPhoto(loc.foto || null);
+  notifyDraftChanged();
 
   document.getElementById('btn-save').innerHTML = '<span>Actualizar localización</span>';
   document.getElementById('btn-cancel').classList.remove('hidden');
@@ -181,6 +186,8 @@ function resetForm() {
   document.getElementById('loc-lat').value = '';
   document.getElementById('loc-lng').value = '';
   document.getElementById('loc-radio').value = '20';
+  setDraftPhoto(null);
+  notifyDraftChanged();
   if (tempMarker) adminMap.removeLayer(tempMarker);
   if (tempCircle) adminMap.removeLayer(tempCircle);
   tempMarker = null;
@@ -321,6 +328,7 @@ function refreshMapMarkers() {
    ============================================ */
 
 function updateStats() {
+  notifyLocationsChanged();
   document.getElementById('stat-count').textContent = locations.length;
 
   if (locations.length < 2) {
@@ -358,6 +366,9 @@ function exportJincana() {
         radio_metros: l.radio_metros,
         orden: l.orden,
       };
+      if (l.foto) {
+        exported.foto = l.foto;
+      }
       if (l.password) {
         exported.password = l.password;
       }
@@ -383,5 +394,27 @@ function clearAll() {
 }
 
 /* ============================================
-   Helpers
+   Puntos de enganche para los módulos del admin
    ============================================ */
+
+/** Localización que se está rellenando en el formulario, aún sin guardar. */
+function getDraftLocation() {
+  return {
+    id: editingId,
+    pista: document.getElementById('loc-pista').value.trim(),
+    password: document.getElementById('loc-password').value.trim() || undefined,
+    foto: getDraftPhoto() || undefined,
+    ...getFormCoords(),
+  };
+}
+
+function notifyDraftChanged() {
+  document.dispatchEvent(new CustomEvent('jincana:draft-changed'));
+}
+
+/** `locations` va ordenado; se emite después de repintar los marcadores. */
+function notifyLocationsChanged() {
+  document.dispatchEvent(new CustomEvent('jincana:locations-changed', {
+    detail: { locations: sortLocations(locations), map: adminMap },
+  }));
+}
