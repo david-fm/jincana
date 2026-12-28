@@ -183,3 +183,9 @@
   .location-thumb { width: 40px; height: 40px; }
   .card:has(.locations-list) { padding: 1rem 0.75rem; }
 }
+
+.point-popup {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}

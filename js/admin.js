@@ -31,9 +31,18 @@ function initAdminMap() {
 
   adminMap.on('click', (e) => {
     const { lat, lng } = e.latlng;
+    pointHistory.push(getFormCoords()); // null: aún no había punto
     setFormCoords(lat, lng);
     showTempMarker(lat, lng);
     notifyDraftChanged();
+  });
+
+  // Cmd/Ctrl+Z fuera de los campos de texto, donde deshace lo escrito
+  document.addEventListener('keydown', (e) => {
+    const undo = (e.metaKey || e.ctrlKey) && !e.shiftKey && e.key.toLowerCase() === 'z';
+    if (!undo || !pointHistory.length || e.target.closest('input:not([readonly]), textarea')) return;
+    e.preventDefault();
+    undoPoint();
   });
 }
 
@@ -102,7 +111,8 @@ function showTempMarker(lat, lng) {
 
   const radio = parseInt(document.getElementById('loc-radio').value) || 20;
 
-  tempMarker = addMarker(adminMap, lat, lng, { popup: 'Localización seleccionada', openPopup: true });
+  tempMarker = addMarker(adminMap, lat, lng, { popup: pointPopup(), openPopup: true });
+  updateUndoButton();
   tempCircle = addCircle(adminMap, lat, lng, radio, {
     color: '#0c7f92',
     fillColor: '#0c7f92',
@@ -110,6 +120,54 @@ function showTempMarker(lat, lng) {
   });
 
   centerMap(adminMap, lat, lng);
+}
+
+/* ============================================
+   Deshacer el punto elegido
+   ============================================ */
+
+let pointHistory = []; // puntos anteriores del formulario, para volver atrás
+
+function pointPopup() {
+  const box = document.createElement('div');
+  box.className = 'point-popup';
+  box.textContent = 'Punto seleccionado';
+  if (pointHistory.length) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'btn btn-sm btn-outline';
+    button.textContent = 'Deshacer';
+    button.addEventListener('click', undoPoint);
+    box.append(button);
+  }
+  return box;
+}
+
+function updateUndoButton() {
+  document.getElementById('btn-undo-point').classList.toggle('hidden', !pointHistory.length);
+}
+
+function removeTempMarker() {
+  if (tempMarker) adminMap.removeLayer(tempMarker);
+  if (tempCircle) adminMap.removeLayer(tempCircle);
+  tempMarker = null;
+  tempCircle = null;
+}
+
+/** Vuelve al punto anterior; si no lo había, quita el elegido. */
+function undoPoint() {
+  if (!pointHistory.length) return;
+  const previous = pointHistory.pop();
+  if (previous) {
+    setFormCoords(previous.lat, previous.lng);
+    showTempMarker(previous.lat, previous.lng);
+  } else {
+    document.getElementById('loc-lat').value = '';
+    document.getElementById('loc-lng').value = '';
+    removeTempMarker();
+    updateUndoButton();
+  }
+  notifyDraftChanged();
 }
 
 /* ============================================
@@ -178,6 +236,7 @@ function editLocation(id) {
   if (!loc) return;
 
   editingId = id;
+  pointHistory = [];
   document.getElementById('loc-id').value = id;
   document.getElementById('loc-pista').value = loc.pista;
   document.getElementById('loc-password').value = loc.password || '';
@@ -223,10 +282,9 @@ function resetForm() {
   document.getElementById('loc-radio').value = '20';
   setDraftPhoto(null);
   notifyDraftChanged();
-  if (tempMarker) adminMap.removeLayer(tempMarker);
-  if (tempCircle) adminMap.removeLayer(tempCircle);
-  tempMarker = null;
-  tempCircle = null;
+  removeTempMarker();
+  pointHistory = [];
+  updateUndoButton();
 }
 
 /* ============================================
