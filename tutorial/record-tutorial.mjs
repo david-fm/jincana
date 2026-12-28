@@ -63,6 +63,11 @@ const server = createServer(async (req, res) => {
 const work = await mkdtemp(path.join(tmpdir(), 'jincana-video-'));
 const segments = [];
 const ENCODE = ['-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-pix_fmt', 'yuv420p', '-r', '30', '-video_track_timescale', '30000'];
+// Todos los tramos salen en el mismo formato (BT.709, rango limitado): las capturas
+// JPEG vienen en rango completo y mezclarlas con las cartelas hace que algunos
+// reproductores cambien de color a mitad del vídeo.
+const BT709 = 'out_color_matrix=bt709:out_range=tv';
+const TAGS = 'format=yuv420p,setparams=range=tv:color_primaries=bt709:color_trc=bt709:colorspace=bt709';
 const ffmpeg = (args) => run('ffmpeg', ['-y', '-loglevel', 'error', ...args], { maxBuffer: 1 << 26 });
 
 const STYLE = `<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600&family=Urbanist:wght@700&display=swap" rel="stylesheet">
@@ -85,7 +90,7 @@ async function card(browser, chapter, seconds, html) {
   const png = await still(browser, `<div style="height:720px;display:flex;flex-direction:column;justify-content:center;gap:22px;padding:0 110px">${html}</div>`, 720);
   const file = path.join(work, `${String(segments.length).padStart(2, '0')}.mp4`);
   await ffmpeg(['-loop', '1', '-t', String(seconds), '-i', png,
-    '-vf', `fade=t=in:d=0.5,fade=t=out:st=${seconds - 0.5}:d=0.5,setpts=PTS/${SPEED},format=yuv420p`, ...ENCODE, file]);
+    '-vf', `fade=t=in:d=0.5,fade=t=out:st=${seconds - 0.5}:d=0.5,setpts=PTS/${SPEED},scale=${BT709},${TAGS}`, ...ENCODE, file]);
   segments.push({ chapter, file });
 }
 
@@ -124,7 +129,7 @@ async function step(browser, page, number, title, text, body) {
   await writeFile(path.join(dir, 'list.txt'), list.join('\n'));
   const file = path.join(work, `${String(segments.length).padStart(2, '0')}.mp4`);
   await ffmpeg(['-f', 'concat', '-safe', '0', '-i', path.join(dir, 'list.txt'), '-i', caption,
-    '-filter_complex', `[0:v]setpts=PTS/${SPEED},fps=30,scale=3840:1920:flags=lanczos,pad=3840:2160:0:0[app];[app][1:v]overlay=0:1920,format=yuv420p`, ...ENCODE, file]);
+    '-filter_complex', `[0:v]setpts=PTS/${SPEED},fps=30,scale=3840:1920:flags=lanczos:in_range=pc:in_color_matrix=bt601:${BT709},format=yuv420p,pad=3840:2160:0:0[app];[1:v]scale=${BT709},format=yuva420p[cap];[app][cap]overlay=0:1920,${TAGS}`, ...ENCODE, file]);
   await rm(dir, { recursive: true, force: true });
   segments.push({ chapter: title, file });
   console.log(`✓ ${number}/11 ${title} (${(ended - started).toFixed(0)} s)`);
@@ -425,7 +430,7 @@ try {
 
 const master = path.join(OUT, 'jincana-tutorial-youtube.mp4');
 await writeFile(path.join(work, 'all.txt'), segments.map((s) => `file '${s.file}'`).join('\n'));
-await ffmpeg(['-f', 'concat', '-safe', '0', '-i', path.join(work, 'all.txt'), '-c', 'copy', '-movflags', '+faststart', master]);
+await ffmpeg(['-f', 'concat', '-safe', '0', '-i', path.join(work, 'all.txt'), ...ENCODE, '-movflags', '+faststart', master]);
 
 let at = 0;
 const chapters = [];
