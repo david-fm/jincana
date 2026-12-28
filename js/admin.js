@@ -30,6 +30,7 @@ function initAdminMap() {
   locateAdmin(false);
 
   adminMap.on('click', (e) => {
+    if (captureStartPick(e.latlng)) return;
     const { lat, lng } = e.latlng;
     pointHistory.push(getFormCoords()); // null: aún no había punto
     setFormCoords(lat, lng);
@@ -72,6 +73,7 @@ function locateAdmin(requested) {
       const first = !adminPosition;
       adminPosition = { lat: coords.latitude, lng: coords.longitude };
       setUserPosition(adminMap, coords.latitude, coords.longitude, coords.accuracy);
+      document.dispatchEvent(new CustomEvent('jincana:position-changed', { detail: adminPosition }));
       // Al abrir solo se centra si aún no hay nada colocado
       if (centerOnNextFix || (first && !locations.length && !getFormCoords())) {
         centerMap(adminMap, coords.latitude, coords.longitude, centerOnNextFix ? 17 : 15);

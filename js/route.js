@@ -40,14 +40,30 @@
   let ui = null;
   let selectedLeg = null;
 
+  // Punto 0: salida del creador para medir distancias. No se exporta ni se juega.
+  const START_MOVE_M = 50; // el GPS oscila: no recalcular por menos
+  let startMode = 'auto'; // 'auto' (mi ubicación) | 'manual' (elegido en el mapa) | 'none'
+  let myPosition = null;
+  let manualStart = null;
+  let picking = false;
+
+  const startPoint = () => ({ auto: myPosition, manual: manualStart, none: null })[startMode];
+
   /* ============================================
      Puntos y tramos
      ============================================ */
 
   const coordKey = (p) => `${p.lat.toFixed(6)},${p.lng.toFixed(6)}`;
 
-  /** Localizaciones guardadas más el punto del formulario aún sin guardar. */
+  /** El recorrido completo: punto 0 (si lo hay), guardadas y la que se está colocando. */
   function getPoints() {
+    const points = getCluePoints();
+    const start = startPoint();
+    if (start && points.length) points.unshift({ ...start, label: '0', start: true, draft: false });
+    return points;
+  }
+
+  function getCluePoints() {
     const points = saved.map((l, i) => ({ id: l.id, lat: l.lat, lng: l.lng, label: String(i + 1), draft: false }));
     const draft = typeof getDraftLocation === 'function' ? getDraftLocation() : null;
     if (!draft || !Number.isFinite(draft.lat) || !Number.isFinite(draft.lng)) return points;
@@ -342,6 +358,13 @@
     panel.className = 'card route-card';
     panel.innerHTML = `
       <div class="card-title">Recorrido</div>
+      <div class="route-start" role="group" aria-label="Punto 0, desde dónde sales">
+        <span class="route-start-title">Salida (punto 0)</span>
+        <button type="button" class="route-start-option" data-start="auto">Mi ubicación</button>
+        <button type="button" class="route-start-option" data-start="manual">Elegir en el mapa</button>
+        <button type="button" class="route-start-option" data-start="none">Sin salida</button>
+        <p class="route-start-status" role="status"></p>
+      </div>
       <div class="route-modes" role="group" aria-label="Medio de transporte">
         ${Object.entries(MODES).map(([id, m]) => `
           <button type="button" class="route-mode" data-mode="${id}" title="${m.label}">
@@ -369,10 +392,53 @@
       credits: q('.route-credits'),
       fit: q('[data-action="fit"]'),
       retry: q('[data-action="retry"]'),
+      startStatus: q('.route-start-status'),
     };
   }
 
+  function setPicking(value) {
+    picking = value;
+    if (map) map.getContainer().classList.toggle('picking-start', value);
+  }
+
+  function chooseStart(choice) {
+    setPicking(choice === 'manual');
+    if (choice === 'manual') {
+      if (map) map.getContainer().scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    } else {
+      startMode = choice;
+      if (choice === 'auto' && !myPosition) locateAdmin(true);
+    }
+    update();
+  }
+
+  /** admin.js le ofrece cada clic del mapa: devuelve true si era para el punto 0. */
+  window.captureStartPick = ({ lat, lng }) => {
+    if (!picking) return false;
+    manualStart = { lat, lng };
+    startMode = 'manual';
+    setPicking(false);
+    update();
+    return true;
+  };
+
+  function renderStart() {
+    const shown = picking ? 'manual' : startMode;
+    ui.panel.querySelectorAll('[data-start]').forEach((button) => {
+      button.setAttribute('aria-pressed', String(button.dataset.start === shown));
+    });
+    let status = '';
+    if (picking) status = 'Haz clic en el mapa para colocar la salida. Esc cancela.';
+    else if (startMode === 'auto' && !myPosition) status = 'Aún no tengo tu ubicación.';
+    ui.startStatus.textContent = status;
+  }
+
   function onPanelClick(e) {
+    const start = e.target.closest('[data-start]');
+    if (start) {
+      chooseStart(start.dataset.start);
+      return;
+    }
     const tab = e.target.closest('[data-mode]');
     if (tab) {
       mode = tab.dataset.mode;
@@ -414,6 +480,7 @@
         t ? `${t.estimated ? '≈ ' : ''}${formatDuration(t.duration)}` : '–';
     });
 
+    renderStart();
     renderSummary(points, legs, total, hasDraft);
     renderLegs(legs);
     drawRoute(legs);
@@ -437,6 +504,10 @@
       const what = total.estimated === legs.length ? 'No hay ruta disponible' : `${total.estimated} de ${legs.length} tramos sin ruta`;
       notes.push(`<p class="route-warning">${what}: lo marcado con ≈ es una <strong>estimación</strong>
         (línea recta +30 % a ${MODES[mode].speed} km/h), no una ruta real.</p>`);
+    }
+    if (total && legs.length > 1 && legs[0].a.start) {
+      const between = totals(legs.slice(1));
+      notes.push(`<p>Incluye el trayecto desde tu salida. Solo entre pistas: ${formatDuration(between.duration)}, ${formatDistance(between.distance)}.</p>`);
     }
     if (hasDraft && legs.length) notes.push('<p class="route-draft-note">Incluye el punto sin guardar (en naranja).</p>');
     const far = legs.some((l) => l.snap && Math.max(...l.snap) > SNAP_WARNING_M);
@@ -485,6 +556,12 @@
     layer = L.layerGroup().addTo(map);
     const line = (coords, options) => L.polyline(coords, { interactive: false, ...options }).addTo(layer);
 
+    const start = startPoint();
+    if (start) {
+      const flag = L.divIcon({ className: 'start-point', html: '0', iconSize: [24, 24], iconAnchor: [12, 12] });
+      L.marker([start.lat, start.lng], { icon: flag, interactive: false }).addTo(layer);
+    }
+
     legs.forEach((leg, i) => {
       const real = leg.status === 'ok';
       const color = leg.draft ? COLORS.draft : real ? COLORS.route : COLORS.estimate;
@@ -518,6 +595,19 @@
     saved = e.detail.locations;
     map = e.detail.map;
     update();
+  });
+
+  document.addEventListener('jincana:position-changed', (e) => {
+    const next = e.detail;
+    if (myPosition && haversineDistance(myPosition.lat, myPosition.lng, next.lat, next.lng) < START_MOVE_M) return;
+    myPosition = { lat: next.lat, lng: next.lng };
+    if (startMode === 'auto') update();
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || !picking) return;
+    setPicking(false);
+    render();
   });
 
   document.addEventListener('jincana:draft-changed', () => {
