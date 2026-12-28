@@ -5,6 +5,7 @@
  * Servicios (sin clave; solo se les envían coordenadas y, en transporte público, la hora):
  *  - routing.openstreetmap.de (FOSSGIS, OSRM): andando, bici y coche.
  *    Máximo 1 petición/s, sin uso intensivo, atribución a OpenStreetMap.
+ *  - valhalla1.openstreetmap.de (FOSSGIS): segunda opinión andando cuando la ruta sale rara.
  *  - api.transitous.org (MOTIS): transporte público. Solo proyectos no comerciales
  *    y de código abierto, con enlace visible a https://transitous.org/sources/.
  */
@@ -166,6 +167,42 @@
     return result;
   }
 
+  /** Rodeo exagerado o punto lejos de cualquier camino: suele faltar algo en el mapa. */
+  function isSuspicious(a, b, route) {
+    const straight = haversineDistance(a.lat, a.lng, b.lat, b.lng);
+    const detour = route.distance > 2 * straight && route.distance - straight > 300;
+    return detour || Math.max(...route.snap) > SNAP_WARNING_M;
+  }
+
+  /** Lo andado más lo que la ruta deja sin cubrir hasta cada punto. */
+  const cost = (route) => route.distance + route.snap[0] + route.snap[1];
+
+  /** Otro motor con los mismos datos enlaza de otra forma; nos quedamos con la mejor. */
+  async function secondOpinion(a, b, signal) {
+    const key = osrmKey('foot', a, b);
+    const first = cache.get(key);
+    if (!first || !isSuspicious(a, b, first)) return;
+    const query = { locations: [a, b].map((p) => ({ lat: p.lat, lon: p.lng })), costing: 'pedestrian', units: 'kilometers' };
+    try {
+      const data = await fetchJson(`https://valhalla1.openstreetmap.de/route?json=${encodeURIComponent(JSON.stringify(query))}`, signal);
+      const { summary, shape } = data.trip.legs[0];
+      const coords = decodePolyline(shape);
+      const other = {
+        distance: summary.length * 1000,
+        duration: summary.time,
+        coords,
+        snap: [
+          haversineDistance(a.lat, a.lng, ...coords[0]),
+          haversineDistance(b.lat, b.lng, ...coords[coords.length - 1]),
+        ],
+      };
+      if (cost(other) < cost(first)) cache.set(key, other);
+    } catch (error) {
+      if (signal.aborted) throw error;
+      console.warn('Sin segunda opinión para el tramo:', error);
+    }
+  }
+
   /** Pide de una vez una cadena de puntos consecutivos y guarda cada tramo. */
   async function fetchOsrm(m, chain, signal) {
     const coords = chain.map((p) => `${p.lng.toFixed(6)},${p.lat.toFixed(6)}`).join(';');
@@ -183,6 +220,9 @@
           snap: [data.waypoints[i].distance, data.waypoints[i + 1].distance],
         });
       });
+      if (m === 'foot') {
+        for (let i = 0; i < chain.length - 1; i++) await secondOpinion(chain[i], chain[i + 1], signal);
+      }
     } catch (error) {
       if (signal.aborted) throw error;
       // Un solo punto inalcanzable no debe dejar sin ruta a todos los demás
@@ -531,7 +571,7 @@
     const osm = link('https://www.openstreetmap.org/copyright', '© OpenStreetMap');
     ui.credits.innerHTML = mode === 'transit'
       ? `Datos: ${osm} y ${link('https://transitous.org/sources/', 'fuentes de Transitous')}.`
-      : `Rutas: ${link('https://routing.openstreetmap.de/about.html', 'routing.openstreetmap.de (FOSSGIS)')},
+      : `Rutas: ${link('https://routing.openstreetmap.de/about.html', 'routing.openstreetmap.de y Valhalla (FOSSGIS)')},
          datos ${osm}. ${link('https://www.openstreetmap.org/fixthemap', 'Corregir el mapa')}.`;
   }
 
@@ -542,7 +582,10 @@
         ? '…'
         : `<span>${approx}${formatDuration(leg.duration)}</span><span>${approx}${formatDistance(leg.distance)}</span>`;
       const classes = ['route-leg', leg.draft ? 'draft' : '', leg.status, i === selectedLeg ? 'selected' : ''].join(' ');
-      const detail = leg.status === 'estimate' ? 'Estimación' : leg.steps;
+      const doubtful = mode !== 'transit' && leg.status === 'ok' && isSuspicious(leg.a, leg.b, leg);
+      const detail = leg.status === 'estimate'
+        ? 'Estimación'
+        : doubtful ? 'Ruta dudosa: puede faltar un camino en el mapa. Compárala en Google Maps.' : leg.steps;
       return `<li class="${classes}" data-leg="${i}">
         <button type="button" class="route-leg-main">
           <span class="route-leg-name">${leg.a.label} → ${leg.b.label}</span>
