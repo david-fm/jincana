@@ -14,6 +14,9 @@ let targetCircle = null;
 let isVictory = false;
 let isTransitioning = false;
 let unlockedPasswords = {};
+let dataInDB = false; // la jincana actual ya está en IndexedDB
+let loadCount = 0; // descarta cargas asíncronas que hayan quedado obsoletas
+let warnedStorage = false;
 
 /* ============================================
    Inicialización y carga de progreso guardado
@@ -24,19 +27,39 @@ document.addEventListener('DOMContentLoaded', () => {
   initGameMap();
 
   const saved = loadProgress();
-  if (saved && saved.jincanaData) {
+  if (saved) {
     tryRestoreProgress(saved);
   }
 });
 
-function tryRestoreProgress(saved) {
-  const validation = validateJincanaData(saved.jincanaData);
+async function tryRestoreProgress(saved) {
+  const load = ++loadCount;
+  // Los progresos anteriores llevaban la jincana dentro de localStorage
+  let data = saved.jincanaData;
+  const fromDB = !data;
+
+  if (fromDB) {
+    try {
+      const stored = await loadStoredJincana();
+      if (stored && stored.hash === saved.jincanaHash) data = stored.data;
+    } catch (e) {
+      console.warn('No se pudo leer la jincana guardada:', e);
+    }
+    if (load !== loadCount) return;
+    if (!data) {
+      showToast('No se pudo recuperar la jincana guardada. Vuelve a importar el archivo.', 'warning');
+      return;
+    }
+  }
+
+  const validation = validateJincanaData(data);
   if (!validation.valid) {
-    clearProgress();
+    forgetGame();
     return;
   }
-  jincanaData = saved.jincanaData;
+  jincanaData = data;
   jincanaHash = saved.jincanaHash || hashJincana(jincanaData);
+  dataInDB = fromDB;
   currentIndex = saved.currentIndex || 0;
   isVictory = saved.isVictory || false;
   unlockedPasswords = saved.unlockedPasswords || {};
@@ -46,6 +69,8 @@ function tryRestoreProgress(saved) {
   } else {
     startGame(true); // iniciar geolocalización al restaurar progreso
   }
+
+  if (!fromDB) persistJincana(); // migra el progreso antiguo
 }
 
 /* ============================================
@@ -90,13 +115,7 @@ async function processFile(file) {
       showToast(validation.error, 'error');
       return;
     }
-    jincanaData = data;
-    jincanaHash = hashJincana(data);
-    currentIndex = 0;
-    isVictory = false;
-    saveGameState();
-    startGame(true);
-    showToast(`Jincana "${data.nombre}" cargada. ¡Buena suerte!`, 'success');
+    await beginGame(data, `Jincana "${data.nombre}" cargada. ¡Buena suerte!`);
   } catch (err) {
     showToast('No se pudo leer el archivo. Asegúrate de que sea un .jincana válido.', 'error');
     console.error(err);
@@ -108,7 +127,7 @@ async function processFile(file) {
    ============================================ */
 
 function loadDemo() {
-  jincanaData = {
+  const demo = {
     version: '1.0',
     nombre: 'Jincana de Ejemplo',
     localizaciones: [
@@ -139,12 +158,22 @@ function loadDemo() {
       },
     ],
   };
-  jincanaHash = hashJincana(jincanaData);
+  beginGame(demo, 'Jincana de ejemplo cargada.');
+}
+
+async function beginGame(data, message) {
+  const load = ++loadCount;
+  jincanaData = data;
+  jincanaHash = hashJincana(data);
   currentIndex = 0;
   isVictory = false;
-  saveGameState();
+  unlockedPasswords = {};
+  dataInDB = false;
+  warnedStorage = false;
+  await persistJincana();
+  if (load !== loadCount) return;
   startGame(true);
-  showToast('Jincana de ejemplo cargada.', 'success');
+  showToast(message, 'success');
 }
 
 /* ============================================
@@ -155,6 +184,9 @@ function startGame(requestGeolocation = true) {
   document.getElementById('import-screen').classList.add('hidden');
   document.getElementById('game-screen').classList.add('active');
   document.getElementById('victory-screen').classList.remove('active');
+
+  // El mapa se creó oculto (tamaño 0): sin esto flyTo falla y el GPS no avanza
+  if (gameMap) gameMap.invalidateSize();
 
   updateGameHeader();
   renderCurrentClue();
@@ -456,7 +488,7 @@ async function resetProgress() {
   );
   if (!confirmed) return;
 
-  clearProgress();
+  forgetGame();
   currentIndex = 0;
   isVictory = false;
   jincanaData = null;
@@ -488,16 +520,44 @@ async function resetProgress() {
    Persistencia
    ============================================ */
 
+/**
+ * Guarda la jincana en IndexedDB (una vez) y después el progreso. Si IndexedDB
+ * no está disponible, saveGameState la sigue metiendo en localStorage.
+ */
+async function persistJincana() {
+  const load = loadCount;
+  try {
+    await storeJincana(jincanaData, jincanaHash);
+    if (load !== loadCount) return;
+    dataInDB = true;
+  } catch (e) {
+    console.warn('No se pudo guardar la jincana en IndexedDB:', e);
+    if (load !== loadCount) return;
+  }
+  saveGameState();
+}
+
 function saveGameState() {
   if (!jincanaData) return;
-  saveProgress({
-    jincanaData,
+  const progress = {
     jincanaHash,
     currentIndex,
     isVictory,
     unlockedPasswords,
     updatedAt: Date.now(),
-  });
+  };
+  const saved = saveProgress(dataInDB ? progress : { ...progress, jincanaData });
+  if (!saved && !warnedStorage) {
+    warnedStorage = true;
+    showToast('Este dispositivo no permite guardar el progreso: no cierres ni recargues la página.', 'warning');
+  }
+}
+
+function forgetGame() {
+  loadCount++;
+  dataInDB = false;
+  clearProgress();
+  deleteStoredJincana().catch((e) => console.warn('No se pudo borrar la jincana guardada:', e));
 }
 
 /* ============================================

@@ -222,8 +222,9 @@ function renderLocationsList() {
     item.dataset.id = loc.id;
     item.innerHTML = `
       <div class="location-number">${index + 1}</div>
+      ${loc.foto ? `<img class="location-thumb" src="${loc.foto}" alt="" draggable="false">` : ''}
       <div class="location-content">
-        <div class="location-pista" title="${escapeHtml(loc.pista)}">${escapeHtml(loc.pista)}</div>
+        <div class="location-pista" title="${escapeHtml(loc.pista)}">${escapeHtml(loc.pista || 'Pista con foto')}</div>
         <div class="location-meta">${loc.lat.toFixed(5)}, ${loc.lng.toFixed(5)} · Radio: ${loc.radio_metros}m${loc.password ? ' · 🔒' : ''}</div>
       </div>
       <div class="location-actions">
@@ -304,7 +305,7 @@ function refreshMapMarkers() {
   const sorted = sortLocations(locations);
   sorted.forEach((loc, index) => {
     const marker = addMarker(adminMap, loc.lat, loc.lng, {
-      popup: `<b>#${index + 1}</b><br>${escapeHtml(loc.pista)}`,
+      popup: `<b>#${index + 1}</b><br>${escapeHtml(loc.pista)}${loc.foto ? `<img class="popup-thumb" src="${loc.foto}" alt="Foto de la pista">` : ''}`,
     });
 
     addCircle(adminMap, loc.lat, loc.lng, loc.radio_metros, {
@@ -356,7 +357,8 @@ function exportJincana() {
   }
 
   const data = {
-    version: '1.0',
+    // 1.1 añade el campo "foto"; sin fotos el archivo sigue siendo 1.0
+    version: locations.some((l) => l.foto) ? '1.1' : '1.0',
     nombre: 'Mi Jincana',
     localizaciones: sortLocations(locations).map((l) => {
       const exported = {
