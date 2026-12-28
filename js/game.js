@@ -8,7 +8,7 @@ let jincanaHash = null;
 let currentIndex = 0;
 let watchId = null;
 let gameMap = null;
-let userMarker = null;
+let followUser = true;
 let targetMarker = null;
 let targetCircle = null;
 let isVictory = false;
@@ -229,6 +229,19 @@ function renderCurrentClue() {
 
 function initGameMap() {
   gameMap = initMap('game-map', { zoom: 15 });
+  if (!gameMap) return;
+
+  // El mapa sigue al jugador hasta que lo arrastra; el botón vuelve a seguirlo
+  gameMap.on('dragstart', () => { followUser = false; });
+  addLocateButton(gameMap, () => {
+    followUser = true;
+    if (gameMap.userPin) {
+      const { lat, lng } = gameMap.userPin.getLatLng();
+      centerMap(gameMap, lat, lng, 17);
+    } else {
+      resumeGeolocation();
+    }
+  });
 }
 
 function renderMap() {
@@ -287,7 +300,7 @@ function onPositionUpdate(position) {
     return;
   }
 
-  updateUserMarker(latitude, longitude);
+  updateUserMarker(latitude, longitude, accuracy);
   updateDistance(latitude, longitude);
 
   showGPSStatus('active', `Precisión: ±${Math.round(accuracy)} metros`);
@@ -326,23 +339,13 @@ function showGPSStatus(type, message) {
   value.textContent = message;
 }
 
-function updateUserMarker(lat, lng) {
+function updateUserMarker(lat, lng, accuracy) {
   if (!gameMap) return;
   if (typeof lat !== 'number' || typeof lng !== 'number' || isNaN(lat) || isNaN(lng)) return;
 
-  if (userMarker) {
-    userMarker.setLatLng([lat, lng]);
-  } else {
-    const userIcon = L.divIcon({
-      className: 'user-location-marker',
-      html: `<div style="width:16px;height:16px;background:#cd3f22;border:3px solid white;border-radius:50%;box-shadow:0 2px 6px rgba(0,0,0,0.3);"></div>`,
-      iconSize: [16, 16],
-      iconAnchor: [8, 8],
-    });
-    userMarker = L.marker([lat, lng], { icon: userIcon }).addTo(gameMap);
-  }
+  setUserPosition(gameMap, lat, lng, accuracy);
   // Centrar el mapa en la ubicación del usuario (modo juego no revela el objetivo)
-  centerMap(gameMap, lat, lng, gameMap.getZoom() || 16);
+  if (followUser) centerMap(gameMap, lat, lng, gameMap.getZoom() || 16);
 }
 
 /* ============================================
@@ -493,7 +496,8 @@ async function resetProgress() {
 
   if (gameMap) {
     clearMapLayers(gameMap);
-    userMarker = null;
+    removeUserPosition(gameMap);
+    followUser = true;
     targetMarker = null;
     targetCircle = null;
   }

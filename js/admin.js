@@ -24,19 +24,8 @@ function initAdminMap() {
   adminMap = initMap('admin-map', { zoom: 13 });
   if (!adminMap) return;
 
-  // Intentar geolocalizar al admin para centrar el mapa
-  if (navigator.geolocation) {
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        centerMap(adminMap, pos.coords.latitude, pos.coords.longitude, 15);
-      },
-      () => {
-        // Fallback: Madrid
-        centerMap(adminMap, 40.4168, -3.7038, 13);
-      },
-      { timeout: 5000 }
-    );
-  }
+  addLocateButton(adminMap, () => locateAdmin(true));
+  locateAdmin(false);
 
   adminMap.on('click', (e) => {
     const { lat, lng } = e.latlng;
@@ -44,6 +33,49 @@ function initAdminMap() {
     showTempMarker(lat, lng);
     notifyDraftChanged();
   });
+}
+
+/* ============================================
+   Posición del creador
+   ============================================ */
+
+let adminPosition = null;
+let adminWatchId = null;
+let centerOnNextFix = false;
+
+/** `requested`: lo pidió el usuario con el botón (se centra y se avisa si falla). */
+function locateAdmin(requested) {
+  if (!navigator.geolocation) {
+    if (requested) showToast('Este navegador no permite obtener tu ubicación.', 'error');
+    return;
+  }
+  if (adminPosition) {
+    if (requested) centerMap(adminMap, adminPosition.lat, adminPosition.lng, 17);
+    return;
+  }
+
+  centerOnNextFix = requested;
+  if (adminWatchId !== null) navigator.geolocation.clearWatch(adminWatchId);
+  adminWatchId = navigator.geolocation.watchPosition(
+    ({ coords }) => {
+      const first = !adminPosition;
+      adminPosition = { lat: coords.latitude, lng: coords.longitude };
+      setUserPosition(adminMap, coords.latitude, coords.longitude, coords.accuracy);
+      // Al abrir solo se centra si aún no hay nada colocado
+      if (centerOnNextFix || (first && !locations.length && !getFormCoords())) {
+        centerMap(adminMap, coords.latitude, coords.longitude, centerOnNextFix ? 17 : 15);
+        centerOnNextFix = false;
+      }
+    },
+    (error) => {
+      if (!centerOnNextFix) return;
+      centerOnNextFix = false;
+      showToast(error.code === 1
+        ? 'Permiso de ubicación denegado. Actívalo en el navegador y en los ajustes del sistema.'
+        : 'No se pudo obtener tu ubicación.', 'error');
+    },
+    { enableHighAccuracy: true, maximumAge: 10000, timeout: 15000 }
+  );
 }
 
 /* ============================================

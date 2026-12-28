@@ -80,7 +80,8 @@ function centerMap(map, lat, lng, zoom = null) {
  */
 function clearMapLayers(map) {
   map.eachLayer((layer) => {
-    if (!(layer instanceof L.TileLayer)) {
+    // La posición del usuario (keep) sobrevive a los repintados
+    if (!(layer instanceof L.TileLayer) && !layer.options.keep) {
       map.removeLayer(layer);
     }
   });
@@ -103,4 +104,47 @@ function destroyMap(containerId) {
     mapInstances[containerId].remove();
     delete mapInstances[containerId];
   }
+}
+
+/**
+ * Pone (o mueve) el pin de la posición del usuario, con su margen de error.
+ */
+function setUserPosition(map, lat, lng, accuracy) {
+  if (!map.userPin) {
+    const pinIcon = L.divIcon({
+      className: 'user-pin',
+      html: '<svg viewBox="0 0 24 32" aria-hidden="true"><path d="M12 1C5.9 1 1 5.9 1 12c0 8 11 19 11 19s11-11 11-19C23 5.9 18.1 1 12 1z"/><circle cx="12" cy="12" r="4.5"/></svg>',
+      iconSize: [30, 40],
+      iconAnchor: [15, 39],
+    });
+    // No interactivo: un clic encima del pin sigue llegando al mapa
+    map.userAccuracy = L.circle([lat, lng], { radius: 0, keep: true, interactive: false, className: 'user-accuracy' }).addTo(map);
+    map.userPin = L.marker([lat, lng], { icon: pinIcon, keep: true, interactive: false, zIndexOffset: 1000 }).addTo(map);
+  }
+  map.userPin.setLatLng([lat, lng]);
+  map.userAccuracy.setLatLng([lat, lng]).setRadius(accuracy || 0);
+}
+
+function removeUserPosition(map) {
+  if (!map.userPin) return;
+  map.userPin.remove();
+  map.userAccuracy.remove();
+  map.userPin = map.userAccuracy = null;
+}
+
+/** Botón «Mi ubicación» sobre el mapa. */
+function addLocateButton(map, onClick) {
+  const control = L.control({ position: 'topleft' });
+  control.onAdd = () => {
+    const box = L.DomUtil.create('div', 'leaflet-bar');
+    const button = L.DomUtil.create('button', 'locate-button', box);
+    button.type = 'button';
+    button.title = 'Mi ubicación';
+    button.setAttribute('aria-label', 'Mi ubicación');
+    button.innerHTML = icon('locate');
+    L.DomEvent.disableClickPropagation(box);
+    button.addEventListener('click', onClick);
+    return box;
+  };
+  control.addTo(map);
 }
