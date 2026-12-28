@@ -8,14 +8,10 @@ La app es estática y funciona en cualquier navegador: **crea** una jincana
 marcando puntos en el mapa, **expórtala** a un archivo `.jincana` y compártelo.
 Quien lo recibe lo **carga** y juega.
 
-![Tutorial de Jincana: crear una jincana de 3 puntos, exportarla y jugarla](tutorial/jincana-tutorial.gif)
+![Tutorial de Jincana: crear una jincana, ver el recorrido y jugarla](tutorial/jincana-tutorial.gif)
 
-*71 s · 1920×1080 · 30 fps* — el recorrido completo: marcar los puntos en el
-mapa, **descargar** el `.jincana` y **cargarlo** hasta dejarlo listo para jugar.
-
-> ▶ El clip de arriba se reproduce solo (GitHub no incrusta MP4 en el README,
-> así que es un GIF de 8 MB). El vídeo original en MP4 y 1080p está aquí:
-> [`tutorial/jincana-tutorial.mp4`](tutorial/jincana-tutorial.mp4) (30 MB).
+El GIF va acelerado. El tutorial completo (3 min 30 s), paso a paso, está en
+[`tutorial/jincana-tutorial.mp4`](tutorial/jincana-tutorial.mp4).
 
 ---
 
@@ -151,73 +147,31 @@ pista o foto, y coordenadas numéricas salvo en las de contraseña.
 │   └── ejemplo.jincana   # Jincana de ejemplo (Madrid, 3 puntos): la que carga
 │                         # el botón «Cargar jincana de ejemplo»
 └── tutorial/
-    ├── jincana-tutorial.mp4   # Tutorial final (1920×1080, 71 s)
-    ├── jincana-tutorial.gif   # Previsualización para el README (560 px, 12 fps)
-    ├── record-tutorial.mjs    # Grabación con Playwright de los 4 capítulos
-    ├── build-composition.mjs  # Inyecta los tiempos reales en la composición
-    ├── design.md              # Tokens de diseño del vídeo
-    ├── out/mi-jincana.jincana # Archivo generado durante la grabación
-    └── hyperframes/
-        ├── composition.template.html  # Plantilla de la composición
-        ├── index.html                 # Generado (no editar a mano)
-        └── assets/*.mp4               # Capítulos grabados
+    ├── jincana-tutorial.mp4   # Tutorial (1920×1080)
+    ├── jincana-tutorial.gif   # Resumen acelerado para este README
+    ├── record-tutorial.mjs    # Graba y monta el vídeo
+    └── out/                   # .jincana del ejemplo, capítulos y máster 4K
 ```
 
 ---
 
 ## El tutorial en vídeo
 
-El vídeo embebido arriba (`tutorial/jincana-tutorial.mp4`, 1920×1080, 30 fps,
-H.264, 71 s) recorre el caso completo: **crear** una jincana de 3 puntos,
-**descargar** el `.jincana` y **cargarlo** hasta dejarla lista para jugar.
+Recorre un caso completo: marcar y deshacer puntos, pista con foto, acertijo
+con contraseña, recorrido con tiempos, exportar, volver a editar y jugar hasta
+el final (con la ubicación simulada en Madrid).
 
-GitHub no reproduce MP4 dentro del README: el elemento `<video>` lo elimina
-el sanitizador y la sintaxis de imagen con un `.mp4` produce una imagen rota.
-Por eso la previsualización es `tutorial/jincana-tutorial.gif` (560 px, 12 fps,
-8 MB), que sí se anima solo; el MP4 se enlaza aparte.
-
-El vídeo se produce en cuatro pasos, todos reproducibles:
+Se genera con un solo comando:
 
 ```bash
-# 1) Grabar los capítulos con Playwright (necesita la app servida en :8765)
-python3 -m http.server 8765 &
-node tutorial/record-tutorial.mjs
-
-# 2) Inyectar los tiempos reales de cada capítulo en la composición
-node tutorial/build-composition.mjs
-
-# 3) Montar y renderizar el vídeo con HyperFrames
-cd tutorial/hyperframes
-npx hyperframes render --fps 30 --quality looks -o ../jincana-tutorial.mp4
-cd ../..
-
-# 4) Regenerar el GIF de previsualización del README
-ffmpeg -i tutorial/jincana-tutorial.mp4 \
-  -vf "fps=12,scale=560:-2:flags=lanczos,split[a][b];\
-[a]palettegen=max_colors=128:stats_mode=diff[p];\
-[b][p]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle" \
-  -loop 0 tutorial/jincana-tutorial.gif
+npm i --no-save playwright-core
+PLAYWRIGHT_MODULE=$PWD/node_modules/playwright-core/index.mjs node tutorial/record-tutorial.mjs
 ```
 
-Detalles del proceso:
-
-- **Grabación** (`record-tutorial.mjs`): cada capítulo se graba en su propio
-  contexto de Playwright (`1280×720`, escalado a `1920×1080` con lanczos).
-  El cursor real no aparece en la grabación, así que el script inyecta un
-  puntero visible; la geolocalización del capítulo 4 se simula con
-  `context.setGeolocation()` en Madrid (40.415, −3.705).
-- **Montaje** (`build-composition.mjs`): lee `assets/manifest.json` y rellena los
-  marcadores `{{CH1_START}}`, `{{TR2_DUR}}`, etc. de
-  `composition.template.html`, de forma que los rótulos y las transiciones
-  siguen encajando aunque cambie la duración de una grabación.
-- **Render** (HyperFrames): la composición añade las cartelas de texto sobre los
-  márgenes del vídeo, la lista de pasos y las transiciones con el panel azul de
-  marca.
-
-Requisitos: Node ≥ 20, `playwright` (o `playwright-core` en
-`PLAYWRIGHT_MODULE`), `ffmpeg`/`ffprobe` y el CLI de HyperFrames
-(`npx hyperframes`). Consulta `tutorial/design.md` para los tokens de color y
-tipografía del vídeo.
+Necesita Google Chrome, `ffmpeg` y conexión. Además de actualizar el MP4 y el
+GIF, deja en `tutorial/out/` el máster 4K para YouTube
+(`jincana-tutorial-youtube.mp4`, no se versiona) y los capítulos para la
+descripción (`capitulos-youtube.txt`).
 
 ---
 

@@ -1,12 +1,8 @@
-# Estado interno de HyperFrames (se regenera solo)
-tutorial/hyperframes/.hyperframes/
-
-# Grabaciones brutas de Playwright (el script las borra tras convertirlas)
-tutorial/hyperframes/assets/_raw_*/
-tutorial/hyperframes/assets/*.webm
-
 # Sistema
 .DS_Store
 
 # Caché de Vite (abrir.command)
 .vite/
+
+# Máster 4K del tutorial (se sube a YouTube)
+tutorial/out/*.mp4
