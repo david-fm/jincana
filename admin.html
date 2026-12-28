@@ -40,27 +40,33 @@
           <div class="card-title">Nueva localización</div>
           <form class="admin-form" id="location-form" onsubmit="return false;">
             <input type="hidden" id="loc-id">
+            <fieldset class="form-group type-field">
+              <legend class="form-label">Tipo de pista</legend>
+              <label class="type-option"><input type="radio" name="loc-type" value="place" checked onchange="setClueType(this.value)"> Llegar a un sitio</label>
+              <label class="type-option"><input type="radio" name="loc-type" value="password" onchange="setClueType(this.value)"> Contraseña</label>
+            </fieldset>
             <div class="form-group">
               <label class="form-label" for="loc-pista">Pista</label>
               <textarea class="form-textarea" id="loc-pista" rows="3"></textarea>
             </div>
             <!-- Foto de la pista (js/photos.js) -->
             <div class="form-group" id="photo-field"></div>
+            <div class="form-group hidden" id="password-field">
+              <label class="form-label" for="loc-password">Contraseña que desbloquea</label>
+              <input type="text" class="form-input" id="loc-password" autocomplete="off">
+            </div>
             <div class="form-group">
-              <label class="form-label">Coordenadas (haz clic en el mapa)</label>
+              <label class="form-label" id="coords-label">Coordenadas (haz clic en el mapa)</label>
               <div style="display: flex; gap: 0.75rem;">
                 <input type="text" class="form-input" id="loc-lat" placeholder="Latitud" readonly>
                 <input type="text" class="form-input" id="loc-lng" placeholder="Longitud" readonly>
               </div>
           <button type="button" class="btn btn-ghost btn-sm mt-1 hidden" id="btn-undo-point" onclick="undoPoint()">Deshacer punto</button>
+              <button type="button" class="btn btn-ghost btn-sm mt-1 hidden" id="btn-clear-point" onclick="clearPoint()">Quitar ubicación</button>
             </div>
-            <div class="form-group">
+            <div class="form-group" id="radio-field">
               <label class="form-label" for="loc-radio">Radio de llegada (metros)</label>
               <input type="number" class="form-input" id="loc-radio" value="20" min="5" max="500">
-            </div>
-            <div class="form-group">
-              <label class="form-label" for="loc-password">Contraseña de la pista (opcional)</label>
-              <input type="text" class="form-input" id="loc-password">
             </div>
             <!-- Vista previa de la pista (js/preview.js) -->
             <div id="clue-preview"></div>

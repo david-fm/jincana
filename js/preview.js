@@ -9,7 +9,7 @@ function createCluePreview(root) {
   root.innerHTML = `
     <div class="preview-header">
       <span class="form-label">Vista previa del jugador</span>
-      <button type="button" class="btn btn-sm btn-outline preview-relock hidden">Volver a bloquear</button>
+      <button type="button" class="btn btn-sm btn-outline preview-relock hidden">Volver a probar</button>
     </div>
     <p class="preview-empty">Escribe una pista o añade una foto.</p>
     <div class="clue-card hidden"></div>
@@ -19,26 +19,25 @@ function createCluePreview(root) {
   const relock = root.querySelector('.preview-relock');
 
   let loc = {};
-  let unlocked = false;
+  let solved = false;
   let painted = null;
 
   function paint() {
-    const hasContent = !!(loc.pista || loc.foto || loc.password);
-    const locked = !!loc.password && !unlocked;
+    const hasContent = !!(loc.pista || loc.foto);
 
     empty.classList.toggle('hidden', hasContent);
     card.classList.toggle('hidden', !hasContent);
-    relock.classList.toggle('hidden', !loc.password || !unlocked);
-    // La tarjeta bloqueada solo depende de la contraseña. No repintarla si no
-    // cambia evita borrar lo que se está tecleando en la prueba.
-    const state = JSON.stringify(locked ? [loc.password] : [loc.pista, loc.foto, loc.password]);
+    relock.classList.toggle('hidden', !loc.password || !solved);
+
+    // No repintar sin cambios: borraría lo que se está tecleando en la prueba
+    const state = JSON.stringify([loc.pista, loc.foto, loc.password, solved]);
     if (!hasContent || state === painted) return;
     painted = state;
 
     renderClueCard(card, loc, {
-      unlocked,
-      onUnlock: () => {
-        unlocked = true;
+      solved,
+      onSolved: () => {
+        solved = true;
         paint();
         relock.focus();
       },
@@ -46,7 +45,7 @@ function createCluePreview(root) {
   }
 
   relock.addEventListener('click', () => {
-    unlocked = false;
+    solved = false;
     paint();
     card.querySelector('.clue-password-input').focus();
   });
@@ -54,7 +53,7 @@ function createCluePreview(root) {
   return (next) => {
     // Otra localización u otra contraseña: hay que volver a probarla
     if (next.id !== loc.id || next.password !== loc.password) {
-      unlocked = false;
+      solved = false;
       painted = null;
     }
     loc = next;

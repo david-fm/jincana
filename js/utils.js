@@ -165,7 +165,9 @@ function validateJincanaData(data) {
     if (!hasPhoto && !(loc.pista && loc.pista.trim())) {
       return { valid: false, error: 'Todas las localizaciones deben tener una pista o una foto.' };
     }
-    if (typeof loc.lat !== 'number' || typeof loc.lng !== 'number') {
+    // Las pistas de contraseña pueden no tener ubicación
+    const noCoords = loc.password && loc.lat === undefined && loc.lng === undefined;
+    if (!noCoords && (typeof loc.lat !== 'number' || typeof loc.lng !== 'number')) {
       return { valid: false, error: 'Todas las localizaciones deben tener coordenadas válidas.' };
     }
     if (loc.password !== undefined && typeof loc.password !== 'string') {
@@ -215,4 +217,14 @@ function escapeHtml(text) {
   div.textContent = text;
   // innerHTML no escapa las comillas, y el resultado también se usa en atributos
   return div.innerHTML.replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+function hasCoords(loc) {
+  return Number.isFinite(loc.lat) && Number.isFinite(loc.lng);
+}
+
+/** La respuesta no distingue mayúsculas ni espacios sobrantes: se teclea en el móvil. */
+function passwordMatches(typed, password) {
+  const normalize = (text) => text.trim().normalize('NFC').toLocaleLowerCase('es');
+  return normalize(typed) === normalize(password);
 }

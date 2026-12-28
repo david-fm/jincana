@@ -114,8 +114,8 @@ function showTempMarker(lat, lng) {
   const radio = parseInt(document.getElementById('loc-radio').value) || 20;
 
   tempMarker = addMarker(adminMap, lat, lng, { popup: pointPopup(), openPopup: true });
-  updateUndoButton();
-  tempCircle = addCircle(adminMap, lat, lng, radio, {
+  updatePointButtons();
+  tempCircle = isPasswordType() ? null : addCircle(adminMap, lat, lng, radio, {
     color: '#0c7f92',
     fillColor: '#0c7f92',
     fillOpacity: 0.1,
@@ -145,8 +145,9 @@ function pointPopup() {
   return box;
 }
 
-function updateUndoButton() {
+function updatePointButtons() {
   document.getElementById('btn-undo-point').classList.toggle('hidden', !pointHistory.length);
+  document.getElementById('btn-clear-point').classList.toggle('hidden', !isPasswordType() || !getFormCoords());
 }
 
 function removeTempMarker() {
@@ -167,8 +168,38 @@ function undoPoint() {
     document.getElementById('loc-lat').value = '';
     document.getElementById('loc-lng').value = '';
     removeTempMarker();
-    updateUndoButton();
+    updatePointButtons();
   }
+  notifyDraftChanged();
+}
+
+/* ============================================
+   Tipo de pista
+   ============================================ */
+
+const isPasswordType = () => document.querySelector('[name="loc-type"]:checked').value === 'password';
+
+/** Ajusta el formulario; `type` es 'place' o 'password'. */
+function setClueType(type) {
+  document.querySelector(`[name="loc-type"][value="${type}"]`).checked = true;
+  const riddle = type === 'password';
+  document.getElementById('password-field').classList.toggle('hidden', !riddle);
+  document.getElementById('radio-field').classList.toggle('hidden', riddle);
+  document.getElementById('coords-label').textContent = riddle
+    ? 'Ubicación (opcional, solo para tu recorrido)'
+    : 'Coordenadas (haz clic en el mapa)';
+  const coords = getFormCoords();
+  if (coords) showTempMarker(coords.lat, coords.lng);
+  updatePointButtons();
+  notifyDraftChanged();
+}
+
+function clearPoint() {
+  pointHistory.push(getFormCoords());
+  document.getElementById('loc-lat').value = '';
+  document.getElementById('loc-lng').value = '';
+  removeTempMarker();
+  updatePointButtons();
   notifyDraftChanged();
 }
 
@@ -178,7 +209,8 @@ function undoPoint() {
 
 function saveLocation() {
   const pista = document.getElementById('loc-pista').value.trim();
-  const password = document.getElementById('loc-password').value.trim();
+  const riddle = isPasswordType();
+  const password = riddle ? document.getElementById('loc-password').value.trim() : '';
   const coords = getFormCoords();
   const radio = parseInt(document.getElementById('loc-radio').value) || 20;
   const foto = getDraftPhoto() || undefined;
@@ -187,7 +219,11 @@ function saveLocation() {
     showToast('Escribe una pista o añade una foto.', 'warning');
     return;
   }
-  if (!coords) {
+  if (riddle && !password) {
+    showToast('Escribe la contraseña que desbloquea esta pista.', 'warning');
+    return;
+  }
+  if (!riddle && !coords) {
     showToast('Haz clic en el mapa para seleccionar una ubicación.', 'warning');
     return;
   }
@@ -201,8 +237,8 @@ function saveLocation() {
         pista,
         foto,
         password: password || undefined,
-        lat: coords.lat,
-        lng: coords.lng,
+        lat: coords?.lat,
+        lng: coords?.lng,
         radio_metros: radio,
       };
       showToast('Localización actualizada.', 'success');
@@ -216,8 +252,8 @@ function saveLocation() {
       id: generateId(),
       pista,
       foto,
-      lat: coords.lat,
-      lng: coords.lng,
+      lat: coords?.lat,
+      lng: coords?.lng,
       radio_metros: radio,
       orden: locations.length + 1,
     };
@@ -242,17 +278,17 @@ function editLocation(id) {
   document.getElementById('loc-id').value = id;
   document.getElementById('loc-pista').value = loc.pista;
   document.getElementById('loc-password').value = loc.password || '';
-  document.getElementById('loc-lat').value = loc.lat.toFixed(6);
-  document.getElementById('loc-lng').value = loc.lng.toFixed(6);
+  document.getElementById('loc-lat').value = hasCoords(loc) ? loc.lat.toFixed(6) : '';
+  document.getElementById('loc-lng').value = hasCoords(loc) ? loc.lng.toFixed(6) : '';
   document.getElementById('loc-radio').value = loc.radio_metros;
   setDraftPhoto(loc.foto || null);
-  notifyDraftChanged();
+  removeTempMarker(); // el de la localización que se estuviera editando
+  setClueType(loc.password ? 'password' : 'place'); // pinta el marcador y avisa del cambio
 
   document.getElementById('btn-save').innerHTML = '<span>Actualizar localización</span>';
   document.getElementById('btn-cancel').classList.remove('hidden');
 
-  showTempMarker(loc.lat, loc.lng);
-  centerMap(adminMap, loc.lat, loc.lng, 16);
+  if (hasCoords(loc)) centerMap(adminMap, loc.lat, loc.lng, 16);
 }
 
 function deleteLocation(id) {
@@ -283,10 +319,9 @@ function resetForm() {
   document.getElementById('loc-lng').value = '';
   document.getElementById('loc-radio').value = '20';
   setDraftPhoto(null);
-  notifyDraftChanged();
   removeTempMarker();
   pointHistory = [];
-  updateUndoButton();
+  setClueType('place');
 }
 
 /* ============================================
@@ -318,7 +353,7 @@ function renderLocationsList() {
       ${loc.foto ? `<img class="location-thumb" src="${loc.foto}" alt="" draggable="false">` : ''}
       <div class="location-content">
         <div class="location-pista" title="${escapeHtml(loc.pista)}">${escapeHtml(loc.pista || 'Pista con foto')}</div>
-        <div class="location-meta"><span>Radio ${loc.radio_metros} m</span>${loc.password ? `<span>${icon('lock')}<span class="sr-only">Con contraseña</span></span>` : ''}</div>
+        <div class="location-meta">${loc.password ? `<span>${icon('lock')} Contraseña</span>${hasCoords(loc) ? '' : '<span>Sin ubicación</span>'}` : `<span>Radio ${loc.radio_metros} m</span>`}</div>
       </div>
       <div class="location-actions">
         <button class="btn btn-ghost" title="Vista previa" aria-label="Vista previa" onclick="previewLocation('${loc.id}')">${icon('eye')}</button>
@@ -397,16 +432,19 @@ function refreshMapMarkers() {
 
   const sorted = sortLocations(locations);
   sorted.forEach((loc, index) => {
+    if (!hasCoords(loc)) return;
     const marker = addMarker(adminMap, loc.lat, loc.lng, {
       popup: `<b>#${index + 1}</b><br>${escapeHtml(loc.pista)}${loc.foto ? `<img class="popup-thumb" src="${loc.foto}" alt="Foto de la pista">` : ''}`,
     });
 
-    addCircle(adminMap, loc.lat, loc.lng, loc.radio_metros, {
-      color: '#0c7f92',
-      fillColor: '#0c7f92',
-      fillOpacity: 0.08,
-      weight: 1,
-    });
+    if (!loc.password) {
+      addCircle(adminMap, loc.lat, loc.lng, loc.radio_metros, {
+        color: '#0c7f92',
+        fillColor: '#0c7f92',
+        fillOpacity: 0.08,
+        weight: 1,
+      });
+    }
 
     listMarkers.push(marker);
   });
@@ -414,7 +452,8 @@ function refreshMapMarkers() {
   if (listMarkers.length > 1) {
     fitBounds(adminMap, listMarkers);
   } else if (listMarkers.length === 1) {
-    centerMap(adminMap, sorted[0].lat, sorted[0].lng, 16);
+    const { lat, lng } = listMarkers[0].getLatLng();
+    centerMap(adminMap, lat, lng, 16);
   }
 }
 
@@ -497,7 +536,8 @@ function exportJincana() {
 
   const data = {
     // 1.1 añade el campo "foto"; sin fotos el archivo sigue siendo 1.0
-    version: locations.some((l) => l.foto) ? '1.1' : '1.0',
+    // 1.2: pistas de contraseña sin ubicación
+    version: locations.some((l) => !hasCoords(l)) ? '1.2' : locations.some((l) => l.foto) ? '1.1' : '1.0',
     nombre: jincanaName,
     localizaciones: sortLocations(locations).map((l) => {
       const exported = {
@@ -545,7 +585,7 @@ function getDraftLocation() {
   return {
     id: editingId,
     pista: document.getElementById('loc-pista').value.trim(),
-    password: document.getElementById('loc-password').value.trim() || undefined,
+    password: (isPasswordType() && document.getElementById('loc-password').value.trim()) || undefined,
     foto: getDraftPhoto() || undefined,
     ...getFormCoords(),
   };

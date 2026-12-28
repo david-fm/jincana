@@ -13,7 +13,6 @@ let targetMarker = null;
 let targetCircle = null;
 let isVictory = false;
 let isTransitioning = false;
-let unlockedPasswords = {};
 let dataInDB = false; // la jincana actual ya está en IndexedDB
 let loadCount = 0; // descarta cargas asíncronas que hayan quedado obsoletas
 let warnedStorage = false;
@@ -62,7 +61,6 @@ async function tryRestoreProgress(saved) {
   dataInDB = fromDB;
   currentIndex = saved.currentIndex || 0;
   isVictory = saved.isVictory || false;
-  unlockedPasswords = saved.unlockedPasswords || {};
 
   if (isVictory) {
     showVictory();
@@ -167,7 +165,6 @@ async function beginGame(data, message) {
   jincanaHash = hashJincana(data);
   currentIndex = 0;
   isVictory = false;
-  unlockedPasswords = {};
   dataInDB = false;
   warnedStorage = false;
   await persistJincana();
@@ -210,17 +207,17 @@ function renderCurrentClue() {
   const sorted = sortLocations(jincanaData.localizaciones);
   if (currentIndex < 0 || currentIndex >= sorted.length) return;
   const loc = sorted[currentIndex];
-  const locKey = loc.id || `${currentIndex}`;
+  renderClueCard(document.getElementById('clue-card'), loc, { onSolved: triggerArrival });
 
-  renderClueCard(document.getElementById('clue-card'), loc, {
-    unlocked: !!unlockedPasswords[locKey],
-    onUnlock: () => {
-      unlockedPasswords[locKey] = true;
-      saveGameState();
-      renderCurrentClue();
-      showToast('Pista desbloqueada.', 'success');
-    },
-  });
+  // Aquí no se llega a ningún sitio: fuera el botón y la distancia
+  const riddle = !!loc.password;
+  document.getElementById('btn-arrived').classList.toggle('hidden', riddle);
+  document.querySelector('.distance-card').classList.toggle('hidden', riddle);
+  const distance = document.getElementById('distance-value');
+  distance.textContent = '–';
+  distance.classList.remove('near', 'very-near');
+  const position = gameMap && gameMap.userPin && gameMap.userPin.getLatLng();
+  if (position) updateDistance(position.lat, position.lng);
 }
 
 /* ============================================
@@ -250,12 +247,6 @@ function renderMap() {
 
   const sorted = sortLocations(jincanaData.localizaciones);
   if (currentIndex < 0 || currentIndex >= sorted.length) return;
-
-  const loc = sorted[currentIndex];
-  if (typeof loc.lat !== 'number' || typeof loc.lng !== 'number' || isNaN(loc.lat) || isNaN(loc.lng)) {
-    console.error('Coordenadas inválidas para la localización actual:', loc);
-    return;
-  }
 
   // En modo juego NO mostramos el objetivo en el mapa (solo la pista como texto)
   // Solo limpiamos capas previas; el mapa se centrará en la ubicación del usuario
@@ -358,7 +349,7 @@ function updateDistance(userLat, userLng) {
   if (currentIndex < 0 || currentIndex >= sorted.length) return;
 
   const loc = sorted[currentIndex];
-  if (typeof loc.lat !== 'number' || typeof loc.lng !== 'number' || isNaN(loc.lat) || isNaN(loc.lng)) return;
+  if (loc.password || !hasCoords(loc)) return;
 
   const dist = haversineDistance(userLat, userLng, loc.lat, loc.lng);
 
@@ -372,7 +363,6 @@ function updateDistance(userLat, userLng) {
     distEl.classList.add('very-near');
   }
 
-  // Guardar distancia en estado para referencia
   saveGameState();
 }
 
@@ -383,7 +373,7 @@ function checkAutoArrival(userLat, userLng) {
   if (currentIndex < 0 || currentIndex >= sorted.length) return;
 
   const loc = sorted[currentIndex];
-  if (typeof loc.lat !== 'number' || typeof loc.lng !== 'number' || isNaN(loc.lat) || isNaN(loc.lng)) return;
+  if (loc.password || !hasCoords(loc)) return;
 
   const dist = haversineDistance(userLat, userLng, loc.lat, loc.lng);
 
@@ -480,7 +470,6 @@ async function resetProgress() {
   isVictory = false;
   jincanaData = null;
   jincanaHash = null;
-  unlockedPasswords = {};
   stopGeolocation();
 
   document.getElementById('import-screen').classList.remove('hidden');
@@ -530,7 +519,6 @@ function saveGameState() {
     jincanaHash,
     currentIndex,
     isVictory,
-    unlockedPasswords,
     updatedAt: Date.now(),
   };
   const saved = saveProgress(dataInDB ? progress : { ...progress, jincanaData });

@@ -64,9 +64,13 @@
   }
 
   function getCluePoints() {
-    const points = saved.map((l, i) => ({ id: l.id, lat: l.lat, lng: l.lng, label: String(i + 1), draft: false }));
+    let points = saved.map((l, i) => ({ id: l.id, lat: l.lat, lng: l.lng, label: String(i + 1), draft: false }));
     const draft = typeof getDraftLocation === 'function' ? getDraftLocation() : null;
-    if (!draft || !Number.isFinite(draft.lat) || !Number.isFinite(draft.lng)) return points;
+    const placed = !!draft && hasCoords(draft);
+    // Si al editar se le quita la ubicación, sale ya del recorrido
+    if (draft?.id && !placed) points = points.filter((p) => p.id !== draft.id);
+    points = points.filter(hasCoords);
+    if (!placed) return points;
 
     const existing = points.find((p) => p.id === draft.id);
     if (!existing) {

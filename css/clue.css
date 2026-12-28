@@ -21,16 +21,10 @@
 }
 
 .clue-password-prompt {
+  margin-top: 1.25rem;
   text-align: center;
   position: relative;
   z-index: 1;
-}
-
-.clue-password-label {
-  font-size: 0.85rem;
-  opacity: 0.9;
-  margin-bottom: 1rem;
-  font-weight: 500;
 }
 
 .clue-password-input-row {
@@ -104,4 +98,11 @@
 
 .clue-card .btn:focus-visible {
   outline-color: var(--color-on-fill);
+}
+
+.clue-password-solved {
+  margin-top: 1.25rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid rgb(255 255 255 / 0.35);
+  font-weight: 600;
 }

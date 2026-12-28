@@ -189,3 +189,21 @@
   align-items: center;
   gap: 0.75rem;
 }
+
+.type-field {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  border: none;
+}
+
+.type-option {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  cursor: pointer;
+}
+
+.type-option input {
+  accent-color: var(--color-primary);
+}
