@@ -185,6 +185,9 @@ function startGame(requestGeolocation = true) {
   document.getElementById('game-screen').classList.add('active');
   document.getElementById('victory-screen').classList.remove('active');
 
+  // El mapa se creó oculto (tamaño 0): sin esto flyTo falla y el GPS no avanza
+  if (gameMap) gameMap.invalidateSize();
+
   updateGameHeader();
   renderCurrentClue();
   renderMap();
