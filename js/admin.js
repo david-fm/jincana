@@ -42,6 +42,7 @@ function initAdminMap() {
     const { lat, lng } = e.latlng;
     setFormCoords(lat, lng);
     showTempMarker(lat, lng);
+    notifyDraftChanged();
   });
 }
 
@@ -332,18 +333,7 @@ function refreshMapMarkers() {
 function updateStats() {
   notifyLocationsChanged();
   document.getElementById('stat-count').textContent = locations.length;
-
-  if (locations.length < 2) {
-    document.getElementById('stat-distance').textContent = '—';
-    return;
-  }
-
-  const sorted = sortLocations(locations);
-  let total = 0;
-  for (let i = 0; i < sorted.length - 1; i++) {
-    total += haversineDistance(sorted[i].lat, sorted[i].lng, sorted[i + 1].lat, sorted[i + 1].lng);
-  }
-  document.getElementById('stat-distance').textContent = formatDistance(total);
+  // #stat-distance lo pinta js/route.js con la distancia de la ruta
 }
 
 /* ============================================
