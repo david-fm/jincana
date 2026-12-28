@@ -1,11 +1,9 @@
-0:00 Qué es Jincana y tu posición
-0:16 Marca un punto, y deshazlo si te equivocas
-0:29 Pista con foto y vista previa
-0:45 Pista de contraseña
-1:07 El punto final
-1:21 El recorrido completo, con tiempos
-1:55 Revisa la lista y exporta
-2:06 Edita una jincana que ya tienes
-2:24 A jugar: carga el archivo
-2:39 Camina hasta el sitio y resuelve el acertijo
-3:03 ¡Encontrado!
+0:00 Qué es Jincana
+0:10 Marca un punto, y deshazlo si te equivocas
+0:30 Pista de contraseña
+0:44 El punto final
+0:54 El recorrido completo, con tiempos
+1:20 Revisa la lista y exporta
+1:39 A jugar: carga el archivo
+1:49 Camina hasta el sitio y resuelve el acertijo
+2:05 ¡Encontrado!

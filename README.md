@@ -10,7 +10,7 @@ Quien lo recibe lo **carga** y juega.
 
 ![Tutorial de Jincana: crear una jincana, ver el recorrido y jugarla](tutorial/jincana-tutorial.gif)
 
-El GIF va acelerado. El tutorial completo (3 min 30 s), paso a paso, está en
+El GIF va acelerado. El tutorial completo (2 min 20 s), paso a paso, está en
 [`tutorial/jincana-tutorial.mp4`](tutorial/jincana-tutorial.mp4).
 
 ---

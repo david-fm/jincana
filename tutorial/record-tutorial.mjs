@@ -28,6 +28,7 @@ const ROOT = path.resolve(HERE, '..');
 const OUT = path.join(HERE, 'out');
 const PORT = 8899;
 const BASE = `http://localhost:${PORT}`;
+const SPEED = 1.5; // ritmo del vídeo final respecto a la grabación
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright');
@@ -84,7 +85,7 @@ async function card(browser, chapter, seconds, html) {
   const png = await still(browser, `<div style="height:720px;display:flex;flex-direction:column;justify-content:center;gap:22px;padding:0 110px">${html}</div>`, 720);
   const file = path.join(work, `${String(segments.length).padStart(2, '0')}.mp4`);
   await ffmpeg(['-loop', '1', '-t', String(seconds), '-i', png,
-    '-vf', `fade=t=in:d=0.5,fade=t=out:st=${seconds - 0.5}:d=0.5,format=yuv420p`, ...ENCODE, file]);
+    '-vf', `fade=t=in:d=0.5,fade=t=out:st=${seconds - 0.5}:d=0.5,setpts=PTS/${SPEED},format=yuv420p`, ...ENCODE, file]);
   segments.push({ chapter, file });
 }
 
@@ -123,7 +124,7 @@ async function step(browser, page, number, title, text, body) {
   await writeFile(path.join(dir, 'list.txt'), list.join('\n'));
   const file = path.join(work, `${String(segments.length).padStart(2, '0')}.mp4`);
   await ffmpeg(['-f', 'concat', '-safe', '0', '-i', path.join(dir, 'list.txt'), '-i', caption,
-    '-filter_complex', '[0:v]fps=30,scale=3840:1920:flags=lanczos,pad=3840:2160:0:0[app];[app][1:v]overlay=0:1920,format=yuv420p', ...ENCODE, file]);
+    '-filter_complex', `[0:v]setpts=PTS/${SPEED},fps=30,scale=3840:1920:flags=lanczos,pad=3840:2160:0:0[app];[app][1:v]overlay=0:1920,format=yuv420p`, ...ENCODE, file]);
   await rm(dir, { recursive: true, force: true });
   segments.push({ chapter: title, file });
   console.log(`✓ ${number}/11 ${title} (${(ended - started).toFixed(0)} s)`);
@@ -326,18 +327,23 @@ try {
   });
 
   await step(browser, page, 6, 'El recorrido completo, con tiempos', 'Sale de tu ubicación (punto 0). Compara andando, en bici, en coche y en transporte público.', async () => {
-    await a.scrollTop(150);
+    // Encuadre con el mapa arriba del todo, para ver cada ruta junto a su selector
+    // La columna del mapa es fija y tiene scroll propio: hay que devolverlo arriba
+    const frameRoute = async () => {
+      await page.evaluate(() => document.querySelector('.admin-side').scrollTo({ top: 0, behavior: 'smooth' }));
+      await sleep(900);
+    };
     await a.click('[data-action="fit"]');
-    await sleep(2000);
-    await a.show('.route-summary');
-    await sleep(2000);
+    await frameRoute();
+    await sleep(2500);
     for (const mode of ['bike', 'car', 'transit', 'foot']) {
-      await a.click(`[data-mode="${mode}"]`);
-      await sleep(mode === 'transit' ? 4500 : 1800);
+      await a.click(`[data-mode="${mode}"]`, { scroll: false });
+      await sleep(mode === 'transit' ? 5000 : 3000);
     }
     await a.show('.route-legs');
     await a.click(page.locator('.route-leg-main').first());
-    await sleep(2500);
+    await frameRoute();
+    await sleep(3000);
   });
 
   await step(browser, page, 7, 'Revisa la lista y exporta', 'El ojo muestra cada pista. El archivo .jincana lleva las fotos dentro.', async () => {
@@ -428,16 +434,20 @@ for (const segment of segments) {
   const { stdout } = await run('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', segment.file]);
   at += Number(stdout);
 }
-// YouTube ignora los capítulos si alguno dura menos de 10 s: la cartela inicial
-// absorbe el primer paso y el cierre queda dentro del último.
-const listed = chapters.filter((c) => !c.endsWith(' Sitúate en el mapa') && !c.endsWith(' Fin'));
-listed[0] = '0:00 Qué es Jincana y tu posición';
+// YouTube ignora los capítulos si alguno dura menos de 10 s: los cortos se unen al anterior.
+const starts = chapters.map((c) => c.split(' ')[0].split(':').reduce((m, x) => m * 60 + Number(x), 0));
+let last = 0;
+const listed = chapters.filter((c, i) => {
+  if (i && (starts[i] - last < 10 || at - starts[i] < 10)) return false;
+  last = starts[i];
+  return true;
+});
 await writeFile(path.join(OUT, 'capitulos-youtube.txt'), `${listed.join('\n')}\n`);
 
 await ffmpeg(['-i', master, '-vf', 'scale=1920:1080:flags=lanczos', '-c:v', 'libx264', '-preset', 'slow', '-crf', '23',
   '-pix_fmt', 'yuv420p', '-movflags', '+faststart', path.join(HERE, 'jincana-tutorial.mp4')]);
 await ffmpeg(['-i', master, '-vf',
-  'setpts=PTS/5,fps=7,scale=560:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=96[p];[b][p]paletteuse=dither=bayer:bayer_scale=4',
+  'setpts=PTS/4,fps=7,scale=560:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=96[p];[b][p]paletteuse=dither=bayer:bayer_scale=4',
   path.join(HERE, 'jincana-tutorial.gif')]);
 await rm(work, { recursive: true, force: true });
 console.log(`✓ ${master} (${Math.round(at)} s)`);
