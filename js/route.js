@@ -174,8 +174,8 @@
     return detour || Math.max(...route.snap) > SNAP_WARNING_M;
   }
 
-  /** Lo andado más lo que la ruta deja sin cubrir hasta cada punto. */
-  const cost = (route) => route.distance + route.snap[0] + route.snap[1];
+  /** El hueco hasta cada punto pesa mucho más: puede ser agua, un muro o un barranco. */
+  const cost = (route) => route.distance + 10 * (route.snap[0] + route.snap[1]);
 
   /** Otro motor con los mismos datos enlaza de otra forma; nos quedamos con la mejor. */
   async function secondOpinion(a, b, signal) {
