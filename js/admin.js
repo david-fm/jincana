@@ -9,7 +9,7 @@ let tempMarker = null;
 let tempCircle = null;
 let editingId = null;
 let listMarkers = [];
-const DEFAULT_NAME = 'Mi Jincana';
+const DEFAULT_NAME = t("Mi Jincana");
 let jincanaName = DEFAULT_NAME; // se conserva al reabrir un archivo
 
 /* ============================================
@@ -58,7 +58,7 @@ let centerOnNextFix = false;
 /** `requested`: lo pidió el usuario con el botón (se centra y se avisa si falla). */
 function locateAdmin(requested) {
   if (!navigator.geolocation) {
-    if (requested) showToast('Este navegador no permite obtener tu ubicación.', 'error');
+    if (requested) showToast(t("Este navegador no permite obtener tu ubicación."), 'error');
     return;
   }
   if (adminPosition) {
@@ -84,8 +84,8 @@ function locateAdmin(requested) {
       if (!centerOnNextFix) return;
       centerOnNextFix = false;
       showToast(error.code === 1
-        ? 'Permiso de ubicación denegado. Actívalo en el navegador y en los ajustes del sistema.'
-        : 'No se pudo obtener tu ubicación.', 'error');
+        ? t("Permiso de ubicación denegado. Actívalo en el navegador y en los ajustes del sistema.")
+        : t("No se pudo obtener tu ubicación."), 'error');
     },
     { enableHighAccuracy: true, maximumAge: 10000, timeout: 15000 }
   );
@@ -133,12 +133,12 @@ let pointHistory = []; // puntos anteriores del formulario, para volver atrás
 function pointPopup() {
   const box = document.createElement('div');
   box.className = 'point-popup';
-  box.textContent = 'Punto seleccionado';
+  box.textContent = t("Punto seleccionado");
   if (pointHistory.length) {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'btn btn-sm btn-outline';
-    button.textContent = 'Deshacer';
+    button.textContent = t("Deshacer");
     button.addEventListener('click', undoPoint);
     box.append(button);
   }
@@ -186,8 +186,8 @@ function setClueType(type) {
   document.getElementById('password-field').classList.toggle('hidden', !riddle);
   document.getElementById('radio-field').classList.toggle('hidden', riddle);
   document.getElementById('coords-label').textContent = riddle
-    ? 'Ubicación (opcional, solo para tu recorrido)'
-    : 'Coordenadas (haz clic en el mapa)';
+    ? t("Ubicación (opcional, solo para tu recorrido)")
+    : t("Coordenadas (haz clic en el mapa)");
   const coords = getFormCoords();
   if (coords) showTempMarker(coords.lat, coords.lng);
   updatePointButtons();
@@ -216,15 +216,15 @@ function saveLocation() {
   const foto = getDraftPhoto() || undefined;
 
   if (!pista && !foto) {
-    showToast('Escribe una pista o añade una foto.', 'warning');
+    showToast(t("Escribe una pista o añade una foto."), 'warning');
     return;
   }
   if (riddle && !password) {
-    showToast('Escribe la contraseña que desbloquea esta pista.', 'warning');
+    showToast(t("Escribe la contraseña que desbloquea esta pista."), 'warning');
     return;
   }
   if (!riddle && !coords) {
-    showToast('Haz clic en el mapa para seleccionar una ubicación.', 'warning');
+    showToast(t("Haz clic en el mapa para seleccionar una ubicación."), 'warning');
     return;
   }
 
@@ -241,10 +241,10 @@ function saveLocation() {
         lng: coords?.lng,
         radio_metros: radio,
       };
-      showToast('Localización actualizada.', 'success');
+      showToast(t("Localización actualizada."), 'success');
     }
     editingId = null;
-    document.getElementById('btn-save').innerHTML = '<span>Guardar localización</span>';
+    document.getElementById('btn-save').innerHTML = `<span>${t("Guardar localización")}</span>`;
     document.getElementById('btn-cancel').classList.add('hidden');
   } else {
     // Crear nueva
@@ -261,7 +261,7 @@ function saveLocation() {
       newLoc.password = password;
     }
     locations.push(newLoc);
-    showToast('Localización añadida.', 'success');
+    showToast(t("Localización añadida."), 'success');
   }
 
   resetForm();
@@ -285,14 +285,14 @@ function editLocation(id) {
   removeTempMarker(); // el de la localización que se estuviera editando
   setClueType(loc.password ? 'password' : 'place'); // pinta el marcador y avisa del cambio
 
-  document.getElementById('btn-save').innerHTML = '<span>Actualizar localización</span>';
+  document.getElementById('btn-save').innerHTML = `<span>${t("Actualizar localización")}</span>`;
   document.getElementById('btn-cancel').classList.remove('hidden');
 
   if (hasCoords(loc)) centerMap(adminMap, loc.lat, loc.lng, 16);
 }
 
 function deleteLocation(id) {
-  showConfirmModal('¿Eliminar localización?', 'Esta acción no se puede deshacer.', 'Eliminar', 'Cancelar').then((confirmed) => {
+  showConfirmModal(t("¿Eliminar localización?"), t("Esta acción no se puede deshacer."), t("Eliminar"), t("Cancelar")).then((confirmed) => {
     if (!confirmed) return;
     locations = locations.filter((l) => l.id !== id);
     // Reordenar
@@ -300,14 +300,14 @@ function deleteLocation(id) {
     if (editingId === id) cancelEdit();
     renderLocationsList();
     updateStats();
-    showToast('Localización eliminada.', 'info');
+    showToast(t("Localización eliminada."), 'info');
   });
 }
 
 function cancelEdit() {
   editingId = null;
   resetForm();
-  document.getElementById('btn-save').innerHTML = '<span>Guardar localización</span>';
+  document.getElementById('btn-save').innerHTML = `<span>${t("Guardar localización")}</span>`;
   document.getElementById('btn-cancel').classList.add('hidden');
 }
 
@@ -333,7 +333,7 @@ function renderLocationsList() {
   if (locations.length === 0) {
     container.innerHTML = `
       <div class="list-empty">
-        <p>Haz clic en el mapa para añadir la primera localización.</p>
+        <p>${t("Haz clic en el mapa para añadir la primera localización.")}</p>
       </div>
     `;
     clearMapLayers(adminMap);
@@ -352,13 +352,13 @@ function renderLocationsList() {
       <div class="location-number">${index + 1}</div>
       ${loc.foto ? `<img class="location-thumb" src="${loc.foto}" alt="" draggable="false">` : ''}
       <div class="location-content">
-        <div class="location-pista" title="${escapeHtml(loc.pista)}">${escapeHtml(loc.pista || 'Pista con foto')}</div>
-        <div class="location-meta">${loc.password ? `<span>${icon('lock')} Contraseña</span>${hasCoords(loc) ? '' : '<span>Sin ubicación</span>'}` : `<span>Radio ${loc.radio_metros} m</span>`}</div>
+        <div class="location-pista" title="${escapeHtml(loc.pista)}">${escapeHtml(loc.pista || t("Pista con foto"))}</div>
+        <div class="location-meta">${loc.password ? `<span>${icon('lock')} ${t("Contraseña")}</span>${hasCoords(loc) ? '' : `<span>${t("Sin ubicación")}</span>`}` : `<span>${t("Radio")} ${loc.radio_metros} m</span>`}</div>
       </div>
       <div class="location-actions">
-        <button class="btn btn-ghost" title="Vista previa" aria-label="Vista previa" onclick="previewLocation('${loc.id}')">${icon('eye')}</button>
-        <button class="btn btn-ghost" title="Editar" aria-label="Editar" onclick="editLocation('${loc.id}')">${icon('edit')}</button>
-        <button class="btn btn-ghost" title="Eliminar" aria-label="Eliminar" onclick="deleteLocation('${loc.id}')">${icon('trash')}</button>
+        <button class="btn btn-ghost" title="${t("Vista previa")}" aria-label="${t("Vista previa")}" onclick="previewLocation('${loc.id}')">${icon('eye')}</button>
+        <button class="btn btn-ghost" title="${t("Editar")}" aria-label="${t("Editar")}" onclick="editLocation('${loc.id}')">${icon('edit')}</button>
+        <button class="btn btn-ghost" title="${t("Eliminar")}" aria-label="${t("Eliminar")}" onclick="deleteLocation('${loc.id}')">${icon('trash')}</button>
       </div>
     `;
 
@@ -434,7 +434,7 @@ function refreshMapMarkers() {
   sorted.forEach((loc, index) => {
     if (!hasCoords(loc)) return;
     const marker = addMarker(adminMap, loc.lat, loc.lng, {
-      popup: `<b>#${index + 1}</b><br>${escapeHtml(loc.pista)}${loc.foto ? `<img class="popup-thumb" src="${loc.foto}" alt="Foto de la pista">` : ''}`,
+      popup: `<b>#${index + 1}</b><br>${escapeHtml(loc.pista)}${loc.foto ? `<img class="popup-thumb" src="${loc.foto}" alt="${t("Foto de la pista")}">` : ''}`,
     });
 
     if (!loc.password) {
@@ -480,7 +480,7 @@ async function importJincana(input) {
     data = JSON.parse(await readFileAsText(file));
   } catch (err) {
     console.error(err);
-    showToast('No se pudo leer el archivo. Asegúrate de que sea un .jincana válido.', 'error');
+    showToast(t("No se pudo leer el archivo. Asegúrate de que sea un .jincana válido."), 'error');
     return;
   }
   const validation = validateJincanaData(data);
@@ -491,10 +491,10 @@ async function importJincana(input) {
 
   if (locations.length) {
     const confirmed = await showConfirmModal(
-      '¿Sustituir las localizaciones actuales?',
-      'Se perderá lo que no hayas exportado.',
-      'Sustituir',
-      'Cancelar'
+      t("¿Sustituir las localizaciones actuales?"),
+      t("Se perderá lo que no hayas exportado."),
+      t("Sustituir"),
+      t("Cancelar")
     );
     if (!confirmed) return;
   }
@@ -521,7 +521,7 @@ async function importJincana(input) {
   cancelEdit();
   renderLocationsList();
   updateStats();
-  showToast(`Jincana "${jincanaName}" abierta.`, 'success');
+  showToast(t("Jincana \"{0}\" abierta.", jincanaName), 'success');
 }
 
 /* ============================================
@@ -530,7 +530,7 @@ async function importJincana(input) {
 
 function exportJincana() {
   if (locations.length === 0) {
-    showToast('Añade al menos una localización antes de exportar.', 'warning');
+    showToast(t("Añade al menos una localización antes de exportar."), 'warning');
     return;
   }
 
@@ -560,19 +560,19 @@ function exportJincana() {
 
   const filename = `jincana_${new Date().toISOString().slice(0, 10)}`;
   downloadAsJincanaFile(data, filename);
-  showToast('Archivo .jincana descargado.', 'success');
+  showToast(t("Archivo .jincana descargado."), 'success');
 }
 
 function clearAll() {
   if (locations.length === 0) return;
-  showConfirmModal('¿Borrar todo?', 'Se eliminarán todas las localizaciones. Esta acción no se puede deshacer.', 'Borrar todo', 'Cancelar').then((confirmed) => {
+  showConfirmModal(t("¿Borrar todo?"), t("Se eliminarán todas las localizaciones. Esta acción no se puede deshacer."), t("Borrar todo"), t("Cancelar")).then((confirmed) => {
     if (!confirmed) return;
     locations = [];
     jincanaName = DEFAULT_NAME;
     cancelEdit();
     renderLocationsList();
     updateStats();
-    showToast('Todas las localizaciones han sido eliminadas.', 'info');
+    showToast(t("Todas las localizaciones han sido eliminadas."), 'info');
   });
 }
 

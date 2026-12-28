@@ -8,10 +8,10 @@
 function createCluePreview(root) {
   root.innerHTML = `
     <div class="preview-header">
-      <span class="form-label">Vista previa del jugador</span>
-      <button type="button" class="btn btn-sm btn-outline preview-relock hidden">Volver a probar</button>
+      <span class="form-label">${t("Vista previa del jugador")}</span>
+      <button type="button" class="btn btn-sm btn-outline preview-relock hidden">${t("Volver a probar")}</button>
     </div>
-    <p class="preview-empty">Escribe una pista o añade una foto.</p>
+    <p class="preview-empty">${t("Escribe una pista o añade una foto.")}</p>
     <div class="clue-card hidden"></div>
   `;
   const empty = root.querySelector('.preview-empty');
@@ -71,9 +71,9 @@ function previewLocation(id) {
   dialog.setAttribute('aria-label', `Vista previa de la pista ${index + 1}`);
   dialog.innerHTML = `
     <div class="preview-dialog-body">
-      <div class="card-title">Pista ${index + 1}</div>
+      <div class="card-title">${t("Pista")} ${index + 1}</div>
       <div class="preview-dialog-content"></div>
-      <button type="button" class="btn btn-ghost btn-block preview-close">Cerrar</button>
+      <button type="button" class="btn btn-ghost btn-block preview-close">${t("Cerrar")}</button>
     </div>
   `;
   document.body.appendChild(dialog);

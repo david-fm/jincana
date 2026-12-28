@@ -12,10 +12,10 @@
 
 (() => {
   const MODES = {
-    foot: { label: 'Andando', speed: 4.8, google: 'walking' },
-    bike: { label: 'Bici', speed: 15, google: 'bicycling' },
-    car: { label: 'Coche', speed: 30, google: 'driving' },
-    transit: { label: 'Transporte público', speed: 15, google: 'transit' },
+    foot: { label: t("Andando"), speed: 4.8, google: 'walking' },
+    bike: { label: t("Bici"), speed: 15, google: 'bicycling' },
+    car: { label: t("Coche"), speed: 30, google: 'driving' },
+    transit: { label: t("Transporte público"), speed: 15, google: 'transit' },
   };
   const OSRM_MODES = ['foot', 'bike', 'car'];
   const DETOUR = 1.3; // las calles alargan la línea recta, aprox.
@@ -75,7 +75,7 @@
 
     const existing = points.find((p) => p.id === draft.id);
     if (!existing) {
-      points.push({ lat: draft.lat, lng: draft.lng, label: 'nuevo', draft: true });
+      points.push({ lat: draft.lat, lng: draft.lng, label: t("nuevo"), draft: true });
     } else if (coordKey(existing) !== coordKey(draft)) {
       Object.assign(existing, { lat: draft.lat, lng: draft.lng, draft: true });
     }
@@ -298,7 +298,7 @@
       const path = leg.legGeometry ? decodePolyline(leg.legGeometry.points, leg.legGeometry.precision) : [];
       coords.push(...path);
       for (let i = 1; i < path.length; i++) distance += haversineDistance(...path[i - 1], ...path[i]);
-      steps.push(leg.mode === 'WALK' ? 'A pie' : `${transitName(leg.mode)} ${leg.routeShortName || ''}`.trim());
+      steps.push(leg.mode === 'WALK' ? t("A pie") : `${transitName(leg.mode)} ${leg.routeShortName || ''}`.trim());
     });
     return {
       distance,
@@ -311,10 +311,10 @@
   function transitName(m) {
     if (m.includes('BUS') || m === 'COACH') return 'Bus';
     if (m === 'SUBWAY' || m === 'METRO') return 'Metro';
-    if (m === 'TRAM') return 'Tranvía';
-    if (m.includes('RAIL') || m === 'SUBURBAN') return 'Tren';
-    if (m === 'FERRY') return 'Ferri';
-    return 'Transporte';
+    if (m === 'TRAM') return t("Tranvía");
+    if (m.includes('RAIL') || m === 'SUBURBAN') return t("Tren");
+    if (m === 'FERRY') return t("Ferri");
+    return t("Transporte");
   }
 
   function decodePolyline(text, precision = 6) {
@@ -401,15 +401,15 @@
     if (!panel) return null;
     panel.className = 'card route-card';
     panel.innerHTML = `
-      <div class="card-title">Recorrido</div>
-      <div class="route-start" role="group" aria-label="Punto 0, desde dónde sales">
-        <span class="route-start-title">Salida (punto 0)</span>
-        <button type="button" class="route-start-option" data-start="auto">Mi ubicación</button>
-        <button type="button" class="route-start-option" data-start="manual">Elegir en el mapa</button>
-        <button type="button" class="route-start-option" data-start="none">Sin salida</button>
+      <div class="card-title">${t("Recorrido")}</div>
+      <div class="route-start" role="group" aria-label="${t("Punto 0, desde dónde sales")}">
+        <span class="route-start-title">${t("Salida (punto 0)")}</span>
+        <button type="button" class="route-start-option" data-start="auto">${t("Mi ubicación")}</button>
+        <button type="button" class="route-start-option" data-start="manual">${t("Elegir en el mapa")}</button>
+        <button type="button" class="route-start-option" data-start="none">${t("Sin salida")}</button>
         <p class="route-start-status" role="status"></p>
       </div>
-      <div class="route-modes" role="group" aria-label="Medio de transporte">
+      <div class="route-modes" role="group" aria-label="${t("Medio de transporte")}">
         ${Object.entries(MODES).map(([id, m]) => `
           <button type="button" class="route-mode" data-mode="${id}" title="${m.label}">
             <span class="route-mode-icon">${icon(id)}</span>
@@ -420,8 +420,8 @@
       <div class="route-summary" aria-live="polite"></div>
       <div class="route-notes"></div>
       <div class="route-actions">
-        <button type="button" class="btn btn-ghost btn-sm" data-action="fit">Ver recorrido completo</button>
-        <button type="button" class="btn btn-outline btn-sm" data-action="retry">Reintentar</button>
+        <button type="button" class="btn btn-ghost btn-sm" data-action="fit">${t("Ver recorrido completo")}</button>
+        <button type="button" class="btn btn-outline btn-sm" data-action="retry">${t("Reintentar")}</button>
       </div>
       <ol class="route-legs"></ol>
       <div class="route-credits"></div>
@@ -472,8 +472,8 @@
       button.setAttribute('aria-pressed', String(button.dataset.start === shown));
     });
     let status = '';
-    if (picking) status = 'Haz clic en el mapa para colocar la salida. Esc cancela.';
-    else if (startMode === 'auto' && !myPosition) status = 'Aún no tengo tu ubicación.';
+    if (picking) status = t("Haz clic en el mapa para colocar la salida. Esc cancela.");
+    else if (startMode === 'auto' && !myPosition) status = t("Aún no tengo tu ubicación.");
     ui.startStatus.textContent = status;
   }
 
@@ -534,10 +534,10 @@
     const notes = [];
     if (!legs.length) {
       ui.summary.textContent = points.length
-        ? 'Añade otra localización para ver el recorrido.'
-        : 'Haz clic en el mapa para empezar el recorrido.';
+        ? t("Añade otra localización para ver el recorrido.")
+        : t("Haz clic en el mapa para empezar el recorrido.");
     } else if (!total) {
-      ui.summary.textContent = 'Calculando la ruta…';
+      ui.summary.textContent = t("Calculando la ruta…");
     } else {
       const approx = total.estimated ? '≈ ' : '';
       ui.summary.innerHTML = `<strong>${approx}${formatDuration(total.duration)}</strong>
@@ -545,23 +545,22 @@
     }
 
     if (total && total.estimated) {
-      const what = total.estimated === legs.length ? 'No hay ruta disponible' : `${total.estimated} de ${legs.length} tramos sin ruta`;
-      notes.push(`<p class="route-warning">${what}: lo marcado con ≈ es una <strong>estimación</strong>
-        (línea recta +30 % a ${MODES[mode].speed} km/h), no una ruta real.</p>`);
+      const what = total.estimated === legs.length ? t("No hay ruta disponible") : t("{0} de {1} tramos sin ruta", total.estimated, legs.length);
+      notes.push(t("<p class=\"route-warning\">{0}: lo marcado con ≈ es una <strong>estimación</strong> (línea recta +30 % a {1} km/h), no una ruta real.</p>", what, MODES[mode].speed));
     }
     if (total && legs.length > 1 && legs[0].a.start) {
       const between = totals(legs.slice(1));
-      notes.push(`<p>Incluye el trayecto desde tu salida. Solo entre pistas: ${formatDuration(between.duration)}, ${formatDistance(between.distance)}.</p>`);
+      notes.push(t("<p>Incluye el trayecto desde tu salida. Solo entre pistas: {0}, {1}.</p>", formatDuration(between.duration), formatDistance(between.distance)));
     }
-    if (hasDraft && legs.length) notes.push('<p class="route-draft-note">Incluye el punto sin guardar (en naranja).</p>');
+    if (hasDraft && legs.length) notes.push(`<p class="route-draft-note">${t("Incluye el punto sin guardar (en naranja).")}</p>`);
     const far = legs.some((l) => l.snap && Math.max(...l.snap) > SNAP_WARNING_M);
-    if (far) notes.push(`<p>Algún punto queda a más de ${SNAP_WARNING_M} m de una vía transitable; ese trecho (línea fina) no se suma.</p>`);
+    if (far) notes.push(t("<p>Algún punto queda a más de {0} m de una vía transitable; ese trecho (línea fina) no se suma.</p>", SNAP_WARNING_M));
     if (legs.length) {
       if (mode === 'transit') {
-        const when = new Date(departure).toLocaleString('es-ES', { weekday: 'short', hour: '2-digit', minute: '2-digit' });
-        notes.push(`<p>Saliendo ahora (${when}), con esperas incluidas.</p>`);
+        const when = new Date(departure).toLocaleString(pageLanguage, { weekday: 'short', hour: '2-digit', minute: '2-digit' });
+        notes.push(t("<p>Saliendo ahora ({0}), con esperas incluidas.</p>", when));
       } else {
-        notes.push(`<p>Solo desplazamiento, sin contar el tiempo en cada localización${mode === 'car' ? ' ni el tráfico' : ''}.</p>`);
+        notes.push(t("<p>Solo desplazamiento, sin contar el tiempo en cada localización{0}.</p>", mode === "car" ? t(" ni el tráfico") : ""));
       }
     }
     ui.notes.innerHTML = notes.join('');
@@ -570,9 +569,9 @@
 
     const osm = link('https://www.openstreetmap.org/copyright', '© OpenStreetMap');
     ui.credits.innerHTML = mode === 'transit'
-      ? `Datos: ${osm} y ${link('https://transitous.org/sources/', 'fuentes de Transitous')}.`
-      : `Rutas: ${link('https://routing.openstreetmap.de/about.html', 'routing.openstreetmap.de y Valhalla (FOSSGIS)')},
-         datos ${osm}. ${link('https://www.openstreetmap.org/fixthemap', 'Corregir el mapa')}.`;
+      ? t("Datos: {0} y {1}.", osm, link("https://transitous.org/sources/", t("fuentes de Transitous")))
+      : `${t("Rutas")}: ${link('https://routing.openstreetmap.de/about.html', t("routing.openstreetmap.de y Valhalla (FOSSGIS)"))},
+         ${t("datos")} ${osm}. ${link('https://www.openstreetmap.org/fixthemap', t("Corregir el mapa"))}.`;
   }
 
   function renderLegs(legs) {
@@ -584,8 +583,8 @@
       const classes = ['route-leg', leg.draft ? 'draft' : '', leg.status, i === selectedLeg ? 'selected' : ''].join(' ');
       const doubtful = mode !== 'transit' && leg.status === 'ok' && isSuspicious(leg.a, leg.b, leg);
       const detail = leg.status === 'estimate'
-        ? 'Estimación'
-        : doubtful ? 'Ruta dudosa: puede faltar un camino en el mapa. Compárala en Google Maps.' : leg.steps;
+        ? t("Estimación")
+        : doubtful ? t("Ruta dudosa: puede faltar un camino en el mapa. Compárala en Google Maps.") : leg.steps;
       return `<li class="${classes}" data-leg="${i}">
         <button type="button" class="route-leg-main">
           <span class="route-leg-name">${leg.a.label} → ${leg.b.label}</span>

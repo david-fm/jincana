@@ -143,24 +143,24 @@ function isImageDataUrl(value) {
  * Valida que el objeto parsed sea una jincana válida.
  */
 function validateJincanaData(data) {
-  if (!data || typeof data !== 'object') return { valid: false, error: 'El archivo no es un objeto JSON válido.' };
+  if (!data || typeof data !== 'object') return { valid: false, error: t("El archivo no es un objeto JSON válido.") };
   if (!data.version || !data.nombre || !Array.isArray(data.localizaciones)) {
-    return { valid: false, error: 'Estructura de jincana inválida. Faltan campos obligatorios.' };
+    return { valid: false, error: t("Estructura de jincana inválida. Faltan campos obligatorios.") };
   }
   if (data.localizaciones.length === 0) {
     return { valid: false, error: 'La jincana no tiene localizaciones.' };
   }
   for (const loc of data.localizaciones) {
     if (!loc || typeof loc !== 'object') {
-      return { valid: false, error: 'Hay una localización con formato inválido.' };
+      return { valid: false, error: t("Hay una localización con formato inválido.") };
     }
     // El archivo no es de fiar: solo se admiten imágenes incrustadas, nunca URLs
     const hasPhoto = loc.foto !== undefined && loc.foto !== null;
     if (hasPhoto && !isImageDataUrl(loc.foto)) {
-      return { valid: false, error: 'Una de las fotos no tiene un formato válido.' };
+      return { valid: false, error: t("Una de las fotos no tiene un formato válido.") };
     }
     if (loc.pista !== undefined && typeof loc.pista !== 'string') {
-      return { valid: false, error: 'La pista de una localización debe ser un texto.' };
+      return { valid: false, error: t("La pista de una localización debe ser un texto.") };
     }
     if (!hasPhoto && !(loc.pista && loc.pista.trim())) {
       return { valid: false, error: 'Todas las localizaciones deben tener una pista o una foto.' };
@@ -168,10 +168,10 @@ function validateJincanaData(data) {
     // Las pistas de contraseña pueden no tener ubicación
     const noCoords = loc.password && loc.lat === undefined && loc.lng === undefined;
     if (!noCoords && (typeof loc.lat !== 'number' || typeof loc.lng !== 'number')) {
-      return { valid: false, error: 'Todas las localizaciones deben tener coordenadas válidas.' };
+      return { valid: false, error: t("Todas las localizaciones deben tener coordenadas válidas.") };
     }
     if (loc.password !== undefined && typeof loc.password !== 'string') {
-      return { valid: false, error: 'La contraseña de una localización debe ser un texto.' };
+      return { valid: false, error: t("La contraseña de una localización debe ser un texto.") };
     }
   }
   return { valid: true };

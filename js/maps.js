@@ -139,8 +139,8 @@ function addLocateButton(map, onClick) {
     const box = L.DomUtil.create('div', 'leaflet-bar');
     const button = L.DomUtil.create('button', 'locate-button', box);
     button.type = 'button';
-    button.title = 'Mi ubicación';
-    button.setAttribute('aria-label', 'Mi ubicación');
+    button.title = t("Mi ubicación");
+    button.setAttribute('aria-label', t("Mi ubicación"));
     button.innerHTML = icon('locate');
     L.DomEvent.disableClickPropagation(box);
     button.addEventListener('click', onClick);

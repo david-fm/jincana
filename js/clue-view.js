@@ -23,14 +23,14 @@ function renderClueCard(card, loc, options = {}) {
   if (loc.foto) {
     const img = el('img', 'clue-photo');
     img.src = loc.foto;
-    img.alt = 'Foto de la pista';
+    img.alt = t("Foto de la pista");
     card.append(img);
   }
   if (loc.pista) card.append(el('div', 'clue-text', loc.pista));
 
   if (!loc.password) return;
   if (options.solved) {
-    card.append(el('div', 'clue-password-solved', 'Correcto. El jugador pasa a la siguiente pista.'));
+    card.append(el('div', 'clue-password-solved', t("Correcto. El jugador pasa a la siguiente pista.")));
     return;
   }
 
@@ -38,14 +38,14 @@ function renderClueCard(card, loc, options = {}) {
   const row = el('div', 'clue-password-input-row');
   const input = el('input', 'clue-password-input');
   input.type = 'text';
-  input.placeholder = 'Contraseña';
+  input.placeholder = t("Contraseña");
   input.autocomplete = 'off';
   input.autocapitalize = 'off';
   input.spellcheck = false;
-  input.setAttribute('aria-label', 'Contraseña');
-  const button = el('button', 'btn btn-sm btn-clue-unlock', 'Comprobar');
+  input.setAttribute('aria-label', t("Contraseña"));
+  const button = el('button', 'btn btn-sm btn-clue-unlock', t("Comprobar"));
   button.type = 'submit';
-  const error = el('div', 'clue-password-error hidden', 'Contraseña incorrecta');
+  const error = el('div', 'clue-password-error hidden', t("Contraseña incorrecta"));
   error.setAttribute('role', 'alert');
 
   prompt.addEventListener('submit', (e) => {

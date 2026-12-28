@@ -7,7 +7,7 @@
  * Muestra un modal de confirmación.
  * Retorna una Promise que se resuelve con true/false.
  */
-function showConfirmModal(title, text, confirmText = 'Confirmar', cancelText = 'Cancelar') {
+function showConfirmModal(title, text, confirmText = t("Confirmar"), cancelText = t("Cancelar")) {
   return new Promise((resolve) => {
     const overlay = document.getElementById('modal-overlay');
     const modalTitle = document.getElementById('modal-title');

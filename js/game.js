@@ -46,7 +46,7 @@ async function tryRestoreProgress(saved) {
     }
     if (load !== loadCount) return;
     if (!data) {
-      showToast('No se pudo recuperar la jincana guardada. Vuelve a importar el archivo.', 'warning');
+      showToast(t("No se pudo recuperar la jincana guardada. Vuelve a importar el archivo."), 'warning');
       return;
     }
   }
@@ -115,7 +115,7 @@ async function processFile(file) {
     }
     await beginGame(data, `Jincana "${data.nombre}" cargada.`);
   } catch (err) {
-    showToast('No se pudo leer el archivo. Asegúrate de que sea un .jincana válido.', 'error');
+    showToast(t("No se pudo leer el archivo. Asegúrate de que sea un .jincana válido."), 'error');
     console.error(err);
   }
 }
@@ -126,7 +126,7 @@ async function processFile(file) {
 
 function loadDemo() {
   // La demo se lee de datos/ejemplo.jincana; sin servidor se usa la copia embebida
-  const message = 'Jincana de ejemplo cargada.';
+  const message = t("Jincana de ejemplo cargada.");
   fetch('datos/ejemplo.jincana')
     .then((res) => (res.ok ? res.json() : Promise.reject(new Error('no disponible'))))
     .then((data) => (validateJincanaData(data).valid ? data : DEMO_JINCANA))
@@ -270,11 +270,11 @@ function renderMap() {
 
 function startGeolocation() {
   if (!navigator.geolocation) {
-    showGPSStatus('error', 'Tu navegador no soporta geolocalización.');
+    showGPSStatus('error', t("Tu navegador no soporta geolocalización."));
     return;
   }
 
-  showGPSStatus('loading', 'Solicitando permiso de ubicación...');
+  showGPSStatus('loading', t("Solicitando permiso de ubicación..."));
 
   watchId = navigator.geolocation.watchPosition(
     onPositionUpdate,
@@ -305,7 +305,7 @@ function onPositionUpdate(position) {
   updateUserMarker(latitude, longitude, accuracy);
   updateDistance(latitude, longitude);
 
-  showGPSStatus('active', `Precisión: ±${Math.round(accuracy)} metros`);
+  showGPSStatus('active', t("Precisión: ±{0} metros", Math.round(accuracy)));
 
   checkAutoArrival(latitude, longitude);
 }
@@ -318,10 +318,10 @@ function resumeGeolocation() {
 }
 
 function onPositionError(error) {
-  let msg = 'No se pudo obtener tu ubicación.';
-  if (error.code === 1) msg = 'Permiso de ubicación denegado. Activa la ubicación en tu dispositivo.';
-  if (error.code === 2) msg = 'No se pudo determinar tu posición. Inténtalo en un lugar abierto.';
-  if (error.code === 3) msg = 'Tiempo de espera agotado. Comprueba tu señal GPS.';
+  let msg = t("No se pudo obtener tu ubicación.");
+  if (error.code === 1) msg = t("Permiso de ubicación denegado. Activa la ubicación en tu dispositivo.");
+  if (error.code === 2) msg = t("No se pudo determinar tu posición. Inténtalo en un lugar abierto.");
+  if (error.code === 3) msg = t("Tiempo de espera agotado. Comprueba tu señal GPS.");
 
   showGPSStatus('error', msg);
 }
@@ -337,7 +337,7 @@ function showGPSStatus(type, message) {
   else if (type) indicator.classList.add(type);
   btnResume.classList.toggle('hidden', type === 'loading' || type === 'active');
 
-  label.textContent = type === 'error' ? 'Error de ubicación' : type === 'loading' ? 'Cargando...' : type === 'active' ? 'Ubicación activa' : 'Esperando ubicación...';
+  label.textContent = type === 'error' ? t("Error de ubicación") : type === 'loading' ? t("Cargando...") : type === 'active' ? t("Ubicación activa") : t("Esperando ubicación...");
   value.textContent = message;
 }
 
@@ -395,10 +395,10 @@ function checkAutoArrival(userLat, userLng) {
 
 async function confirmArrived() {
   const confirmed = await showConfirmModal(
-    '¿Confirmar llegada?',
-    'Solo confirma si realmente has llegado a la localización. No se puede deshacer.',
-    'Sí, he llegado',
-    'Cancelar'
+    t("¿Confirmar llegada?"),
+    t("Solo confirma si realmente has llegado a la localización. No se puede deshacer."),
+    t("Sí, he llegado"),
+    t("Cancelar")
   );
   if (confirmed) {
     triggerArrival();
@@ -433,7 +433,7 @@ function triggerArrival() {
   saveGameState();
   isTransitioning = false;
 
-  showToast('Correcto. Aquí tienes la siguiente pista.', 'success');
+  showToast(t("Correcto. Aquí tienes la siguiente pista."), 'success');
 }
 
 function launchConfetti() {
@@ -469,10 +469,10 @@ function showVictory() {
 
 async function resetProgress() {
   const confirmed = await showConfirmModal(
-    '¿Reiniciar progreso?',
-    'Perderás todo tu avance en esta jincana.',
-    'Reiniciar',
-    'Cancelar'
+    t("¿Reiniciar progreso?"),
+    t("Perderás todo tu avance en esta jincana."),
+    t("Reiniciar"),
+    t("Cancelar")
   );
   if (!confirmed) return;
 
@@ -491,8 +491,8 @@ async function resetProgress() {
   document.getElementById('distance-value').textContent = '–';
   document.getElementById('distance-value').classList.remove('near', 'very-near');
   document.getElementById('gps-indicator').classList.remove('active', 'loading', 'error');
-  document.getElementById('gps-label').textContent = 'Esperando ubicación...';
-  document.getElementById('gps-value').textContent = 'Activa la ubicación de tu dispositivo';
+  document.getElementById('gps-label').textContent = t("Esperando ubicación...");
+  document.getElementById('gps-value').textContent = t("Activa la ubicación de tu dispositivo");
 
   if (gameMap) {
     clearMapLayers(gameMap);
@@ -535,7 +535,7 @@ function saveGameState() {
   const saved = saveProgress(dataInDB ? progress : { ...progress, jincanaData });
   if (!saved && !warnedStorage) {
     warnedStorage = true;
-    showToast('Este dispositivo no permite guardar el progreso: no cierres ni recargues la página.', 'warning');
+    showToast(t("Este dispositivo no permite guardar el progreso: no cierres ni recargues la página."), 'warning');
   }
 }
 

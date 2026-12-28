@@ -8,9 +8,11 @@ La app es estática y funciona en cualquier navegador: **crea** una jincana
 marcando puntos en el mapa, **expórtala** a un archivo `.jincana` y compártelo.
 Quien lo recibe lo **carga** y juega.
 
-![Tutorial de Jincana: crear una jincana, ver el recorrido y jugarla](tutorial/jincana-tutorial.gif)
+[![Ver el tutorial de Jincana en YouTube](tutorial/portada.png)](https://youtu.be/8C6HOQewcpM)
 
-El GIF va acelerado. [Cómo generar el vídeo completo en local](#el-tutorial-en-vídeo).
+[Ver el tutorial en YouTube](https://youtu.be/8C6HOQewcpM) · [Generar el vídeo en local](#el-tutorial-en-vídeo).
+
+La interfaz está disponible en español e inglés. El selector de idioma aparece en **Jugar** y **Crear**.
 
 ---
 

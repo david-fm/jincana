@@ -32,19 +32,19 @@ function initPhotoField() {
   if (!field) return;
 
   field.innerHTML = `
-    <span class="form-label">Foto de la pista (opcional)</span>
+    <span class="form-label">${t("Foto de la pista (opcional)")}</span>
     <div class="photo-preview hidden">
-      <img class="photo-thumb" alt="Miniatura de la foto elegida">
+      <img class="photo-thumb" alt="${t("Miniatura de la foto elegida")}">
       <span class="photo-size"></span>
     </div>
     <div class="photo-actions">
-      <button type="button" class="btn btn-outline btn-sm photo-pick">Elegir foto</button>
-      <button type="button" class="btn btn-outline btn-sm photo-camera">Hacer foto</button>
-      <button type="button" class="btn btn-ghost btn-sm photo-remove hidden">Quitar foto</button>
+      <button type="button" class="btn btn-outline btn-sm photo-pick">${t("Elegir foto")}</button>
+      <button type="button" class="btn btn-outline btn-sm photo-camera">${t("Hacer foto")}</button>
+      <button type="button" class="btn btn-ghost btn-sm photo-remove hidden">${t("Quitar foto")}</button>
     </div>
     <input type="file" class="photo-input hidden" accept="image/*">
     <input type="file" class="photo-input-camera hidden" accept="image/*" capture="environment">
-    <p class="photo-status hidden" role="status">Procesando la foto…</p>
+    <p class="photo-status hidden" role="status">${t("Procesando la foto…")}</p>
     <p class="photo-error hidden" role="alert"></p>
   `;
 
@@ -117,11 +117,11 @@ function renderPhotoField() {
   const has = !!draftPhoto;
   photoUI.preview.classList.toggle('hidden', !has);
   photoUI.remove.classList.toggle('hidden', !has);
-  photoUI.pick.textContent = has ? 'Cambiar foto' : 'Elegir foto';
+  photoUI.pick.textContent = has ? t("Cambiar foto") : t("Elegir foto");
   if (has) {
     photoUI.thumb.src = draftPhoto;
     const bytes = (draftPhoto.length - draftPhoto.indexOf(',') - 1) * 0.75;
-    photoUI.size.textContent = `${Math.round(bytes / 1024)} KB en el archivo`;
+    photoUI.size.textContent = t("{0} KB en el archivo", Math.round(bytes / 1024));
   } else {
     photoUI.thumb.removeAttribute('src');
   }
@@ -139,8 +139,8 @@ function loadImageFile(file) {
       URL.revokeObjectURL(url);
       const heic = /hei[cf]/i.test(file.type) || /\.hei[cf]$/i.test(file.name);
       reject(new Error(heic
-        ? 'Este navegador no puede abrir fotos HEIC/HEIF. Conviértela a JPG (en el iPhone: Ajustes > Cámara > Formatos > «Más compatible») y vuelve a elegirla.'
-        : 'No se pudo abrir la imagen. Usa una foto JPG, PNG o WebP.'));
+        ? t("Este navegador no puede abrir fotos HEIC/HEIF. Conviértela a JPG (en el iPhone: Ajustes > Cámara > Formatos > «Más compatible») y vuelve a elegirla.")
+        : t("No se pudo abrir la imagen. Usa una foto JPG, PNG o WebP.")));
     };
     img.src = url;
   });
@@ -152,16 +152,16 @@ function loadImageFile(file) {
  */
 async function compressPhoto(file) {
   if (file.type && !file.type.startsWith('image/')) {
-    throw new Error('El archivo elegido no es una imagen.');
+    throw new Error(t("El archivo elegido no es una imagen."));
   }
   if (file.size > PHOTO_MAX_INPUT_BYTES) {
-    throw new Error('La imagen es demasiado grande (máximo 50 MB).');
+    throw new Error(t("La imagen es demasiado grande (máximo 50 MB)."));
   }
 
   const img = await loadImageFile(file);
   const width = img.naturalWidth;
   const height = img.naturalHeight;
-  if (!width || !height) throw new Error('No se pudo abrir la imagen. Usa una foto JPG, PNG o WebP.');
+  if (!width || !height) throw new Error(t("No se pudo abrir la imagen. Usa una foto JPG, PNG o WebP."));
 
   const canvas = document.createElement('canvas');
   let maxSide = PHOTO_MAX_SIDE;
@@ -179,7 +179,7 @@ async function compressPhoto(file) {
 
     for (const quality of [0.82, 0.7, 0.6]) {
       dataUrl = canvas.toDataURL('image/jpeg', quality);
-      if (!dataUrl.startsWith('data:image/jpeg')) throw new Error('El navegador no pudo comprimir la imagen.');
+      if (!dataUrl.startsWith('data:image/jpeg')) throw new Error(t("El navegador no pudo comprimir la imagen."));
       if (dataUrl.length <= PHOTO_MAX_CHARS) return dataUrl;
     }
     if (maxSide <= PHOTO_MIN_SIDE) return dataUrl;
