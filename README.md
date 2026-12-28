@@ -10,8 +10,7 @@ Quien lo recibe lo **carga** y juega.
 
 ![Tutorial de Jincana: crear una jincana, ver el recorrido y jugarla](tutorial/jincana-tutorial.gif)
 
-El GIF va acelerado. El tutorial completo (2 min 20 s), paso a paso, está en
-[`tutorial/jincana-tutorial.mp4`](tutorial/jincana-tutorial.mp4).
+El GIF va acelerado. [Cómo generar el vídeo completo en local](#el-tutorial-en-vídeo).
 
 ---
 
@@ -147,7 +146,7 @@ pista o foto, y coordenadas numéricas salvo en las de contraseña.
 │   └── ejemplo.jincana   # Jincana de ejemplo (Madrid, 3 puntos): la que carga
 │                         # el botón «Cargar jincana de ejemplo»
 └── tutorial/
-    ├── jincana-tutorial.mp4   # Tutorial (1920×1080)
+    ├── portada.png            # Portada del vídeo (1920×1080)
     ├── jincana-tutorial.gif   # Resumen acelerado para este README
     ├── record-tutorial.mjs    # Graba y monta el vídeo
     └── out/                   # .jincana del ejemplo, capítulos y máster 4K
@@ -168,7 +167,7 @@ npm i --no-save playwright-core
 PLAYWRIGHT_MODULE=$PWD/node_modules/playwright-core/index.mjs node tutorial/record-tutorial.mjs
 ```
 
-Necesita Google Chrome, `ffmpeg` y conexión. Además de actualizar el MP4 y el
+Necesita Google Chrome, `ffmpeg` y conexión. Además de generar el MP4 local (sin versionar) y el
 GIF, deja en `tutorial/out/` el máster 4K para YouTube
 (`jincana-tutorial-youtube.mp4`, no se versiona) y los capítulos para la
 descripción (`capitulos-youtube.txt`).

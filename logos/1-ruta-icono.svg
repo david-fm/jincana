@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img"><title>Jincana · ruta</title>
+<g transform="translate(-12 5)"><path d="M37 68a32 32 0 0 0 64 0V55" fill="none" stroke="#0c7f92" stroke-width="23" stroke-linecap="round"/>
+<path fill="#cd3f22" d="M101 61C95 55 79 41 79 28a22 22 0 1 1 44 0c0 13-16 27-22 33Z"/>
+<circle cx="101" cy="28" r="8" fill="white"/>
+<circle cx="37" cy="68" r="5" fill="white"/>
+<path d="M39 45q4-14 19-21" fill="none" stroke="#0c7f92" stroke-width="7" stroke-dasharray="4 11" stroke-linecap="round"/></g>
+</svg>

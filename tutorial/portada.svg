@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+<rect width="1920" height="1080" fill="#073943"/>
+<g transform="rotate(-20 1500 540)" fill="none" stroke="#14515b" stroke-width="18">
+<path d="M900 -300V1500M1200 -300V1500M1500 -300V1500M1800 -300V1500M2100 -300V1500M500 120H2400M500 380H2400M500 790H2400M500 980H2400M780 120L2100 980"/>
+</g>
+<path fill="#f3f9fa" d="M0 0H1200L970 1080H0Z"/>
+<path d="M1070 1110Q1100 930 1340 930T1670 770M1650 220Q1920 140 1860 -50" fill="none" stroke="#61dacc" stroke-width="14" stroke-dasharray="14 32" stroke-linecap="round"/>
+<circle cx="1480" cy="520" r="356" fill="none" stroke="#32818a" stroke-width="3"/>
+<circle cx="1480" cy="520" r="326" fill="white"/>
+<g transform="translate(1160 200) scale(5)">
+<g transform="translate(-12 5)"><path d="M37 68a32 32 0 0 0 64 0V55" fill="none" stroke="#0c7f92" stroke-width="23" stroke-linecap="round"/>
+<path fill="#cd3f22" d="M101 61C95 55 79 41 79 28a22 22 0 1 1 44 0c0 13-16 27-22 33Z"/>
+<circle cx="101" cy="28" r="8" fill="white"/>
+<circle cx="37" cy="68" r="5" fill="white"/>
+<path d="M39 45q4-14 19-21" fill="none" stroke="#0c7f92" stroke-width="7" stroke-dasharray="4 11" stroke-linecap="round"/></g>
+</g>
+<g transform="translate(115 156) scale(1.64)"><g fill="none" stroke="#102e35" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+<path d="M5 33a11 11 0 0 0 22 0V5H16M41 18v26M55 44V18m0 11a11 11 0 0 1 22 0v15M110 21a13 13 0 1 0 0 20M145 18v26m0-13a12 13 0 1 0 0 .1M159 44V18m0 11a11 11 0 0 1 22 0v15M218 18v26m0-13a12 13 0 1 0 0 .1"/></g><circle cx="41" cy="5" r="5" fill="#cd3f22"/></g>
+
+<g font-family="Arial" font-weight="bold">
+<text x="111" y="505" font-size="168" letter-spacing="-7" fill="#102e35">Crea tu</text>
+<text x="105" y="686" font-size="181" letter-spacing="-7" fill="#0c7f92">jincana</text>
+<rect x="120" y="807" width="590" height="100" rx="50" fill="#cd3f22"/>
+<path d="M171 834v46l38-23Z" fill="white"/>
+<text x="243" y="873" font-size="45" fill="white" letter-spacing="2">PASO A PASO</text></g></svg>

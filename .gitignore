@@ -6,3 +6,6 @@
 
 # Máster 4K del tutorial (se sube a YouTube)
 tutorial/out/*.mp4
+
+# Vídeo local del tutorial
+/tutorial/jincana-tutorial.mp4
