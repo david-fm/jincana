@@ -32,7 +32,7 @@
 }
 
 .file-drop-zone {
-  border: 2px dashed #ced4da;
+  border: 2px dashed var(--color-border-strong);
   border-radius: var(--radius-lg);
   padding: 2.5rem 2rem;
   width: 100%;
@@ -95,8 +95,8 @@
   border-radius: var(--radius-md);
   padding: 1rem 1.25rem;
   margin-bottom: 1rem;
-  box-shadow: var(--shadow-sm);
-  border: 1.5px solid #e9ecef;
+  border: 1px solid var(--color-border);
+  border: 1.5px solid var(--color-border);
 }
 
 .gps-indicator {
@@ -110,17 +110,20 @@
 
 .gps-indicator.active {
   background: var(--color-success);
-  box-shadow: 0 0 0 4px rgba(6, 214, 160, 0.2);
+  box-shadow: 0 0 0 4px rgb(15 122 85 / 0.2);
 }
+
+.gps-indicator.loading { background: var(--color-warning); }
+.gps-indicator.error { background: var(--color-danger); }
 
 .gps-indicator.pulse {
   animation: gpsPulse 2s infinite;
 }
 
 @keyframes gpsPulse {
-  0% { box-shadow: 0 0 0 0 rgba(6, 214, 160, 0.4); }
-  70% { box-shadow: 0 0 0 10px rgba(6, 214, 160, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(6, 214, 160, 0); }
+  0% { box-shadow: 0 0 0 0 rgb(15 122 85 / 0.4); }
+  70% { box-shadow: 0 0 0 10px rgb(15 122 85 / 0); }
+  100% { box-shadow: 0 0 0 0 rgb(15 122 85 / 0); }
 }
 
 .gps-info {
@@ -147,8 +150,8 @@
   padding: 1.25rem;
   margin-bottom: 1rem;
   text-align: center;
-  box-shadow: var(--shadow-sm);
-  border: 1.5px solid #e9ecef;
+  border: 1px solid var(--color-border);
+  border: 1.5px solid var(--color-border);
 }
 
 .distance-label {
@@ -158,8 +161,10 @@
 }
 
 .distance-value {
-  font-size: 2.5rem;
-  font-weight: 800;
+  font-family: var(--font-display);
+  font-size: 4rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
   color: var(--color-primary);
   line-height: 1;
 }
@@ -175,7 +180,7 @@
 }
 
 .distance-value.very-near {
-  color: var(--color-warning);
+  color: var(--color-accent);
 }
 
 /* Botones de acción del juego */
@@ -217,6 +222,6 @@
 /* Responsive */
 @media (max-width: 640px) {
   .distance-value {
-    font-size: 2rem;
+    font-size: 3.25rem;
   }
 }

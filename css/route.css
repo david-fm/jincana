@@ -18,14 +18,14 @@
   font-family: var(--font-base);
   color: var(--color-text-secondary);
   background: var(--color-surface);
-  border: 1.5px solid #e9ecef;
+  border: 1.5px solid var(--color-border);
   border-radius: var(--radius-sm);
   cursor: pointer;
   transition: var(--transition);
 }
 
 .route-mode:hover {
-  border-color: #ced4da;
+  border-color: var(--color-border-strong);
 }
 
 .route-mode[aria-pressed="true"] {
@@ -72,14 +72,14 @@
 
 .route-notes .route-warning {
   padding: 0.6rem 0.75rem;
-  color: #b45309;
-  background: #fffbeb;
-  border: 1px solid #fcd34d;
+  color: var(--color-warning);
+  background: var(--color-warning-light);
+  border: 1px solid var(--color-warning);
   border-radius: var(--radius-sm);
 }
 
 .route-notes .route-draft-note {
-  color: #b35c00;
+  color: var(--color-accent);
 }
 
 .route-actions {
@@ -99,18 +99,18 @@
   align-items: center;
   gap: 0.75rem;
   padding: 0 0.6rem;
-  border-top: 1px solid #e9ecef;
+  border-top: 1px solid var(--color-border);
   border-left: 3px solid var(--color-primary);
   font-size: 0.85rem;
 }
 
 .route-leg.estimate,
 .route-leg.pending {
-  border-left: 3px dotted #6c757d;
+  border-left: 3px dotted var(--color-text-secondary);
 }
 
 .route-leg.draft {
-  border-left: 3px dashed #f77f00;
+  border-left: 3px dashed var(--color-accent);
 }
 
 .route-leg.selected {

@@ -51,23 +51,20 @@ function showConfirmModal(title, text, confirmText = 'Confirmar', cancelText = '
  * Muestra una notificación toast temporal.
  */
 function showToast(message, type = 'info') {
+  let stack = document.querySelector('.toast-stack');
+  if (!stack) {
+    stack = document.createElement('div');
+    stack.className = 'toast-stack';
+    stack.setAttribute('role', 'status');
+    document.body.appendChild(stack);
+  }
   const toast = document.createElement('div');
   toast.className = `alert alert-${type}`;
   toast.textContent = message;
-  toast.style.cssText = `
-    position: fixed;
-    top: 1rem;
-    left: 50%;
-    transform: translateX(-50%);
-    z-index: 99999;
-    max-width: 90vw;
-    animation: fadeIn 0.3s ease;
-  `;
-  document.body.appendChild(toast);
+  stack.appendChild(toast);
 
   setTimeout(() => {
     toast.style.opacity = '0';
-    toast.style.transition = 'opacity 0.3s ease';
     setTimeout(() => toast.remove(), 300);
   }, 3000);
 }

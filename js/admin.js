@@ -70,8 +70,8 @@ function showTempMarker(lat, lng) {
 
   tempMarker = addMarker(adminMap, lat, lng, { popup: 'Localización seleccionada', openPopup: true });
   tempCircle = addCircle(adminMap, lat, lng, radio, {
-    color: '#4361ee',
-    fillColor: '#4361ee',
+    color: '#0c7f92',
+    fillColor: '#0c7f92',
     fillOpacity: 0.1,
   });
 
@@ -226,12 +226,12 @@ function renderLocationsList() {
       ${loc.foto ? `<img class="location-thumb" src="${loc.foto}" alt="" draggable="false">` : ''}
       <div class="location-content">
         <div class="location-pista" title="${escapeHtml(loc.pista)}">${escapeHtml(loc.pista || 'Pista con foto')}</div>
-        <div class="location-meta">${loc.lat.toFixed(5)}, ${loc.lng.toFixed(5)} · Radio: ${loc.radio_metros}m${loc.password ? ' · 🔒' : ''}</div>
+        <div class="location-meta">${loc.lat.toFixed(5)}, ${loc.lng.toFixed(5)} · Radio: ${loc.radio_metros}m${loc.password ? ` · ${icon('lock')}<span class="sr-only">Con contraseña</span>` : ''}</div>
       </div>
       <div class="location-actions">
-        <button class="btn btn-ghost" title="Vista previa" aria-label="Vista previa" onclick="previewLocation('${loc.id}')">👁️</button>
-        <button class="btn btn-ghost" title="Editar" onclick="editLocation('${loc.id}')">✏️</button>
-        <button class="btn btn-ghost" title="Eliminar" onclick="deleteLocation('${loc.id}')">🗑️</button>
+        <button class="btn btn-ghost" title="Vista previa" aria-label="Vista previa" onclick="previewLocation('${loc.id}')">${icon('eye')}</button>
+        <button class="btn btn-ghost" title="Editar" aria-label="Editar" onclick="editLocation('${loc.id}')">${icon('edit')}</button>
+        <button class="btn btn-ghost" title="Eliminar" aria-label="Eliminar" onclick="deleteLocation('${loc.id}')">${icon('trash')}</button>
       </div>
     `;
 
@@ -310,8 +310,8 @@ function refreshMapMarkers() {
     });
 
     addCircle(adminMap, loc.lat, loc.lng, loc.radio_metros, {
-      color: '#4361ee',
-      fillColor: '#4361ee',
+      color: '#0c7f92',
+      fillColor: '#0c7f92',
       fillOpacity: 0.08,
       weight: 1,
     });

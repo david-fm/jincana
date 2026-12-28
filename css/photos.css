@@ -10,7 +10,7 @@
   max-width: 180px;
   max-height: 140px;
   border-radius: var(--radius-md);
-  border: 1.5px solid #e9ecef;
+  border: 1.5px solid var(--color-border);
 }
 
 .photo-size,

@@ -11,10 +11,10 @@
 
 (() => {
   const MODES = {
-    foot: { label: 'Andando', icon: '🚶', speed: 4.8, google: 'walking' },
-    bike: { label: 'Bici', icon: '🚲', speed: 15, google: 'bicycling' },
-    car: { label: 'Coche', icon: '🚗', speed: 30, google: 'driving' },
-    transit: { label: 'Transporte público', icon: '🚌', speed: 15, google: 'transit' },
+    foot: { label: 'Andando', speed: 4.8, google: 'walking' },
+    bike: { label: 'Bici', speed: 15, google: 'bicycling' },
+    car: { label: 'Coche', speed: 30, google: 'driving' },
+    transit: { label: 'Transporte público', speed: 15, google: 'transit' },
   };
   const OSRM_MODES = ['foot', 'bike', 'car'];
   const DETOUR = 1.3; // las calles alargan la línea recta, aprox.
@@ -23,7 +23,7 @@
   const TIMEOUT_MS = 15000;
   const MAX_POINTS_PER_REQUEST = 25;
   const SNAP_WARNING_M = 40;
-  const COLORS = { route: '#4361ee', draft: '#f77f00', estimate: '#6c757d' };
+  const COLORS = { route: '#0c7f92', draft: '#cd3f22', estimate: '#6c757d' };
 
   const cache = new Map(); // clave de tramo -> resultado del servicio
   const failed = new Set(); // claves de tramo que el servicio no pudo resolver
@@ -345,9 +345,9 @@
       <div class="route-modes" role="group" aria-label="Medio de transporte">
         ${Object.entries(MODES).map(([id, m]) => `
           <button type="button" class="route-mode" data-mode="${id}" title="${m.label}">
-            <span class="route-mode-icon" aria-hidden="true">${m.icon}</span>
+            <span class="route-mode-icon">${icon(id)}</span>
             <span class="route-mode-name">${m.label}</span>
-            <span class="route-mode-time">—</span>
+            <span class="route-mode-time">–</span>
           </button>`).join('')}
       </div>
       <div class="route-summary" aria-live="polite"></div>
@@ -411,7 +411,7 @@
       const t = totals(getLegs(id, points));
       button.setAttribute('aria-pressed', String(id === mode));
       button.querySelector('.route-mode-time').textContent =
-        t ? `${t.estimated ? '≈ ' : ''}${formatDuration(t.duration)}` : '—';
+        t ? `${t.estimated ? '≈ ' : ''}${formatDuration(t.duration)}` : '–';
     });
 
     renderSummary(points, legs, total, hasDraft);
@@ -436,7 +436,7 @@
 
     if (total && total.estimated) {
       const what = total.estimated === legs.length ? 'No hay ruta disponible' : `${total.estimated} de ${legs.length} tramos sin ruta`;
-      notes.push(`<p class="route-warning">⚠️ ${what}: lo marcado con ≈ es una <strong>estimación</strong>
+      notes.push(`<p class="route-warning">${what}: lo marcado con ≈ es una <strong>estimación</strong>
         (línea recta +30 % a ${MODES[mode].speed} km/h), no una ruta real.</p>`);
     }
     if (hasDraft && legs.length) notes.push('<p class="route-draft-note">Incluye el punto sin guardar (en naranja).</p>');
@@ -484,7 +484,7 @@
   function renderStat(total, hasDraft) {
     const value = document.getElementById('stat-distance');
     if (!value) return;
-    value.textContent = total ? `${total.estimated ? '≈ ' : ''}${formatDistance(total.distance)}` : '—';
+    value.textContent = total ? `${total.estimated ? '≈ ' : ''}${formatDistance(total.distance)}` : '–';
     const label = value.nextElementSibling;
     if (!label) return;
     let text = 'Distancia total';

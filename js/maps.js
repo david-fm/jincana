@@ -55,8 +55,8 @@ function addMarker(map, lat, lng, options = {}) {
 function addCircle(map, lat, lng, radiusMeters, options = {}) {
   return L.circle([lat, lng], {
     radius: radiusMeters,
-    color: options.color || '#4361ee',
-    fillColor: options.fillColor || '#4361ee',
+    color: options.color || '#0c7f92',
+    fillColor: options.fillColor || '#0c7f92',
     fillOpacity: options.fillOpacity || 0.15,
     weight: options.weight || 2,
     dashArray: options.dashArray || '5, 10',

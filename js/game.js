@@ -290,9 +290,6 @@ function onPositionUpdate(position) {
   updateUserMarker(latitude, longitude);
   updateDistance(latitude, longitude);
 
-  const indicator = document.getElementById('gps-indicator');
-  indicator.classList.add('active', 'pulse');
-
   showGPSStatus('active', `Precisión: ±${Math.round(accuracy)} metros`);
 
   checkAutoArrival(latitude, longitude);
@@ -306,9 +303,6 @@ function resumeGeolocation() {
 }
 
 function onPositionError(error) {
-  const indicator = document.getElementById('gps-indicator');
-  indicator.classList.remove('active', 'pulse');
-
   let msg = 'No se pudo obtener tu ubicación.';
   if (error.code === 1) msg = 'Permiso de ubicación denegado. Activa la ubicación en tu dispositivo.';
   if (error.code === 2) msg = 'No se pudo determinar tu posición. Inténtalo en un lugar abierto.';
@@ -323,20 +317,10 @@ function showGPSStatus(type, message) {
   const value = document.getElementById('gps-value');
   const btnResume = document.getElementById('btn-resume-gps');
 
-  indicator.classList.remove('active', 'pulse');
-  if (type === 'error') {
-    indicator.style.background = '#ef476f';
-    btnResume.classList.remove('hidden');
-  } else if (type === 'loading') {
-    indicator.style.background = '#ffd166';
-    btnResume.classList.add('hidden');
-  } else if (type === 'active') {
-    indicator.style.background = '';
-    btnResume.classList.add('hidden');
-  } else {
-    indicator.style.background = '';
-    btnResume.classList.remove('hidden');
-  }
+  indicator.classList.remove('active', 'pulse', 'loading', 'error');
+  if (type === 'active') indicator.classList.add('active', 'pulse');
+  else if (type) indicator.classList.add(type);
+  btnResume.classList.toggle('hidden', type === 'loading' || type === 'active');
 
   label.textContent = type === 'error' ? 'Error de ubicación' : type === 'loading' ? 'Cargando...' : type === 'active' ? 'Ubicación activa' : 'Esperando ubicación...';
   value.textContent = message;
@@ -351,7 +335,7 @@ function updateUserMarker(lat, lng) {
   } else {
     const userIcon = L.divIcon({
       className: 'user-location-marker',
-      html: `<div style="width:16px;height:16px;background:#06d6a0;border:3px solid white;border-radius:50%;box-shadow:0 2px 6px rgba(0,0,0,0.3);"></div>`,
+      html: `<div style="width:16px;height:16px;background:#cd3f22;border:3px solid white;border-radius:50%;box-shadow:0 2px 6px rgba(0,0,0,0.3);"></div>`,
       iconSize: [16, 16],
       iconAnchor: [8, 8],
     });
@@ -501,10 +485,9 @@ async function resetProgress() {
   document.getElementById('victory-screen').classList.remove('active');
 
   // Resetear UI
-  document.getElementById('distance-value').textContent = '—';
+  document.getElementById('distance-value').textContent = '–';
   document.getElementById('distance-value').classList.remove('near', 'very-near');
-  document.getElementById('gps-indicator').classList.remove('active', 'pulse');
-  document.getElementById('gps-indicator').style.background = '';
+  document.getElementById('gps-indicator').classList.remove('active', 'pulse', 'loading', 'error');
   document.getElementById('gps-label').textContent = 'Esperando ubicación...';
   document.getElementById('gps-value').textContent = 'Activa la ubicación de tu dispositivo';
 

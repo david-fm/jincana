@@ -41,9 +41,12 @@ function renderClueCard(card, loc, options = {}) {
       }
     });
 
+    const lockIcon = el('div', 'clue-lock-icon');
+    lockIcon.innerHTML = icon('lock');
+
     row.append(input, button);
     prompt.append(
-      el('div', 'clue-lock-icon', '🔒'),
+      lockIcon,
       el('div', 'clue-password-label', 'Esta pista está protegida'),
       row,
       error
