@@ -78,6 +78,10 @@
       <div class="admin-rest">
         <!-- Toolbar -->
         <div class="admin-toolbar">
+          <button class="btn btn-outline btn-sm" onclick="document.getElementById('import-input').click()">
+            <span>Importar .jincana</span>
+          </button>
+          <input type="file" id="import-input" accept=".jincana,.json" class="hidden" onchange="importJincana(this)">
           <button class="btn btn-outline btn-sm" onclick="exportJincana()">
             <span>Exportar .jincana</span>
           </button>

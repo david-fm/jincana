@@ -9,6 +9,8 @@ let tempMarker = null;
 let tempCircle = null;
 let editingId = null;
 let listMarkers = [];
+const DEFAULT_NAME = 'Mi Jincana';
+let jincanaName = DEFAULT_NAME; // se conserva al reabrir un archivo
 
 /* ============================================
    Inicialización
@@ -365,6 +367,65 @@ function updateStats() {
 }
 
 /* ============================================
+   Importar
+   ============================================ */
+
+/** Abre un .jincana para seguir editándolo; sustituye a lo que haya en pantalla. */
+async function importJincana(input) {
+  const file = input.files[0];
+  input.value = ''; // permite volver a elegir el mismo archivo
+  if (!file) return;
+
+  let data;
+  try {
+    data = JSON.parse(await readFileAsText(file));
+  } catch (err) {
+    console.error(err);
+    showToast('No se pudo leer el archivo. Asegúrate de que sea un .jincana válido.', 'error');
+    return;
+  }
+  const validation = validateJincanaData(data);
+  if (!validation.valid) {
+    showToast(validation.error, 'error');
+    return;
+  }
+
+  if (locations.length) {
+    const confirmed = await showConfirmModal(
+      '¿Sustituir las localizaciones actuales?',
+      'Se perderá lo que no hayas exportado.',
+      'Sustituir',
+      'Cancelar'
+    );
+    if (!confirmed) return;
+  }
+
+  // Solo se copian los campos conocidos: el archivo puede venir de otra persona
+  const ids = new Set();
+  locations = sortLocations(data.localizaciones).map((l, i) => {
+    const reusable = typeof l.id === 'string' && /^[\w-]+$/.test(l.id) && !ids.has(l.id);
+    const id = reusable ? l.id : generateId();
+    ids.add(id);
+    return {
+      id,
+      pista: l.pista || '',
+      foto: l.foto || undefined,
+      password: l.password || undefined,
+      lat: l.lat,
+      lng: l.lng,
+      radio_metros: Number(l.radio_metros) || 20,
+      orden: i + 1,
+    };
+  });
+  jincanaName = String(data.nombre);
+
+  cancelEdit();
+  renderLocationsList();
+  updateStats();
+  showToast(`Jincana "${jincanaName}" abierta.`, 'success');
+}
+
+/* ============================================
    Exportar y borrar
    ============================================ */
 
@@ -377,7 +438,7 @@ function exportJincana() {
   const data = {
     // 1.1 añade el campo "foto"; sin fotos el archivo sigue siendo 1.0
     version: locations.some((l) => l.foto) ? '1.1' : '1.0',
-    nombre: 'Mi Jincana',
+    nombre: jincanaName,
     localizaciones: sortLocations(locations).map((l) => {
       const exported = {
         id: l.id,
@@ -407,6 +468,7 @@ function clearAll() {
   showConfirmModal('¿Borrar todo?', 'Se eliminarán todas las localizaciones. Esta acción no se puede deshacer.', 'Borrar todo', 'Cancelar').then((confirmed) => {
     if (!confirmed) return;
     locations = [];
+    jincanaName = DEFAULT_NAME;
     cancelEdit();
     renderLocationsList();
     updateStats();

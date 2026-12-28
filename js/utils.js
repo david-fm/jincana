@@ -213,5 +213,6 @@ function sortLocations(locations) {
 function escapeHtml(text) {
   const div = document.createElement('div');
   div.textContent = text;
-  return div.innerHTML;
+  // innerHTML no escapa las comillas, y el resultado también se usa en atributos
+  return div.innerHTML.replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
