@@ -80,6 +80,8 @@ function initPhotoField() {
   renderPhotoField();
 }
 
+class PhotoInputError extends Error {}
+
 async function handlePhotoFile(file) {
   const job = ++photoJob;
   showPhotoError('');
@@ -93,7 +95,9 @@ async function handlePhotoFile(file) {
   } catch (err) {
     if (job !== photoJob) return;
     console.warn('No se pudo procesar la foto:', err);
-    showPhotoError(err.message);
+    showPhotoError(err instanceof PhotoInputError
+      ? err.message
+      : t('No se pudo procesar la foto. Prueba con otra imagen.'));
   } finally {
     if (job === photoJob) setPhotoBusy(false);
   }
@@ -138,7 +142,7 @@ function loadImageFile(file) {
     img.onerror = () => {
       URL.revokeObjectURL(url);
       const heic = /hei[cf]/i.test(file.type) || /\.hei[cf]$/i.test(file.name);
-      reject(new Error(heic
+      reject(new PhotoInputError(heic
         ? t("Este navegador no puede abrir fotos HEIC/HEIF. Conviértela a JPG (en el iPhone: Ajustes > Cámara > Formatos > «Más compatible») y vuelve a elegirla.")
         : t("No se pudo abrir la imagen. Usa una foto JPG, PNG o WebP.")));
     };
@@ -152,16 +156,16 @@ function loadImageFile(file) {
  */
 async function compressPhoto(file) {
   if (file.type && !file.type.startsWith('image/')) {
-    throw new Error(t("El archivo elegido no es una imagen."));
+    throw new PhotoInputError(t("El archivo elegido no es una imagen."));
   }
   if (file.size > PHOTO_MAX_INPUT_BYTES) {
-    throw new Error(t("La imagen es demasiado grande (máximo 50 MB)."));
+    throw new PhotoInputError(t("La imagen es demasiado grande (máximo 50 MB)."));
   }
 
   const img = await loadImageFile(file);
   const width = img.naturalWidth;
   const height = img.naturalHeight;
-  if (!width || !height) throw new Error(t("No se pudo abrir la imagen. Usa una foto JPG, PNG o WebP."));
+  if (!width || !height) throw new PhotoInputError(t("No se pudo abrir la imagen. Usa una foto JPG, PNG o WebP."));
 
   const canvas = document.createElement('canvas');
   let maxSide = PHOTO_MAX_SIDE;
@@ -179,7 +183,7 @@ async function compressPhoto(file) {
 
     for (const quality of [0.82, 0.7, 0.6]) {
       dataUrl = canvas.toDataURL('image/jpeg', quality);
-      if (!dataUrl.startsWith('data:image/jpeg')) throw new Error(t("El navegador no pudo comprimir la imagen."));
+      if (!dataUrl.startsWith('data:image/jpeg')) throw new PhotoInputError(t("El navegador no pudo comprimir la imagen."));
       if (dataUrl.length <= PHOTO_MAX_CHARS) return dataUrl;
     }
     if (maxSide <= PHOTO_MIN_SIDE) return dataUrl;

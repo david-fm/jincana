@@ -1,4 +1,8 @@
 const englishMessages = {
+  "Modo inglés": "English mode",
+  "Acercar": "Zoom in",
+  "Alejar": "Zoom out",
+  "No se pudo procesar la foto. Prueba con otra imagen.": "Could not process the photo. Try a different image.",
   "Jincana - Jugar": "Jincana - Play",
   "Jincana - Modo Creación": "Jincana - Create",
   "Jugar": "Play",
@@ -179,8 +183,9 @@ function t(message, ...values) {
 }
 
 document.documentElement.lang = pageLanguage;
-const languageSelect = document.getElementById('language-select');
-languageSelect.value = pageLanguage;
+const languageSwitch = document.getElementById('language-switch');
+languageSwitch.setAttribute('aria-checked', String(pageLanguage === 'en'));
+languageSwitch.setAttribute('aria-label', t('Modo inglés'));
 
 function languageURL(href, language) {
   const url = new URL(href, location.href);
@@ -196,7 +201,7 @@ if (pageLanguage === 'en') {
   document.title = t(document.title);
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
     acceptNode(node) {
-      return node.parentElement.closest('script, style, #language-select')
+      return node.parentElement.closest('script, style, #language-switch')
         ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT;
     },
   });
@@ -211,8 +216,8 @@ if (pageLanguage === 'en') {
   }
 }
 
-languageSelect.addEventListener('change', () => {
-  const language = languageSelect.value;
+languageSwitch.addEventListener('click', () => {
+  const language = pageLanguage === 'en' ? 'es' : 'en';
   const hasDraft = typeof locations !== 'undefined' && (
     locations.length || editingId || getFormCoords() || getDraftPhoto() ||
     document.getElementById('loc-pista').value ||
@@ -220,7 +225,6 @@ languageSelect.addEventListener('change', () => {
     document.querySelector('#photo-field [role="status"]:not(.hidden)')
   );
   if (hasDraft && !confirm(t('Cambiar de idioma recarga la página. Exporta tu jincana antes de continuar si quieres conservarla. ¿Cambiar de idioma?'))) {
-    languageSelect.value = pageLanguage;
     return;
   }
   try {

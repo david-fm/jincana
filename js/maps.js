@@ -24,7 +24,11 @@ function initMap(containerId, options = {}) {
   const center = options.center || [40.4168, -3.7038]; // Madrid por defecto
   const zoom = options.zoom || 15;
 
-  const map = L.map(containerId).setView(center, zoom);
+  const map = L.map(containerId, { zoomControl: false }).setView(center, zoom);
+  L.control.zoom({
+    zoomInTitle: t('Acercar'),
+    zoomOutTitle: t('Alejar'),
+  }).addTo(map);
 
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
     attribution: '&copy; OpenStreetMap contributors',
