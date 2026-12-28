@@ -61,8 +61,3 @@
   margin-top: 0.75rem;
 }
 
-/* En tarjetas estrechas el campo encoge en vez de salirse */
-#clue-preview .clue-password-input,
-.preview-dialog .clue-password-input {
-  min-width: 0;
-}
