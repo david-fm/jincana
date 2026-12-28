@@ -227,6 +227,7 @@ function renderLocationsList() {
         <div class="location-meta">${loc.lat.toFixed(5)}, ${loc.lng.toFixed(5)} · Radio: ${loc.radio_metros}m${loc.password ? ' · 🔒' : ''}</div>
       </div>
       <div class="location-actions">
+        <button class="btn btn-ghost" title="Vista previa" aria-label="Vista previa" onclick="previewLocation('${loc.id}')">👁️</button>
         <button class="btn btn-ghost" title="Editar" onclick="editLocation('${loc.id}')">✏️</button>
         <button class="btn btn-ghost" title="Eliminar" onclick="deleteLocation('${loc.id}')">🗑️</button>
       </div>

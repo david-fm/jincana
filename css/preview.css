@@ -1,0 +1,68 @@
+/* Vista previa de la pista (js/preview.js) */
+.preview-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 2.25rem;
+  margin-bottom: 0.5rem;
+}
+
+.preview-header .form-label {
+  margin-bottom: 0;
+}
+
+#clue-preview .clue-card,
+.preview-dialog .clue-card {
+  margin-bottom: 0;
+  /* Los textos largos sin espacios no deben salirse de la tarjeta */
+  overflow-wrap: anywhere;
+}
+
+.preview-empty,
+.preview-hint {
+  font-size: 0.85rem;
+  color: var(--color-text-secondary);
+}
+
+.preview-empty {
+  padding: 1.25rem;
+  text-align: center;
+  border: 1.5px dashed #ced4da;
+  border-radius: var(--radius-md);
+}
+
+.preview-hint {
+  margin-top: 0.5rem;
+}
+
+.preview-dialog {
+  margin: auto;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  width: min(420px, calc(100vw - 2rem));
+  max-height: calc(100vh - 2rem);
+  overflow-y: auto;
+  color: var(--color-text);
+}
+
+.preview-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(4px);
+}
+
+.preview-dialog-body {
+  padding: 1.25rem;
+}
+
+.preview-dialog .preview-close {
+  margin-top: 0.75rem;
+}
+
+/* En tarjetas estrechas el campo encoge en vez de salirse */
+#clue-preview .clue-password-input,
+.preview-dialog .clue-password-input {
+  min-width: 0;
+}
