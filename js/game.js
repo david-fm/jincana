@@ -115,7 +115,7 @@ async function processFile(file) {
       showToast(validation.error, 'error');
       return;
     }
-    await beginGame(data, `Jincana "${data.nombre}" cargada. ¡Buena suerte!`);
+    await beginGame(data, `Jincana "${data.nombre}" cargada.`);
   } catch (err) {
     showToast('No se pudo leer el archivo. Asegúrate de que sea un .jincana válido.', 'error');
     console.error(err);
@@ -218,7 +218,7 @@ function renderCurrentClue() {
       unlockedPasswords[locKey] = true;
       saveGameState();
       renderCurrentClue();
-      showToast('¡Pista desbloqueada!', 'success');
+      showToast('Pista desbloqueada.', 'success');
     },
   });
 }
@@ -317,8 +317,8 @@ function showGPSStatus(type, message) {
   const value = document.getElementById('gps-value');
   const btnResume = document.getElementById('btn-resume-gps');
 
-  indicator.classList.remove('active', 'pulse', 'loading', 'error');
-  if (type === 'active') indicator.classList.add('active', 'pulse');
+  indicator.classList.remove('active', 'loading', 'error');
+  if (type === 'active') indicator.classList.add('active');
   else if (type) indicator.classList.add(type);
   btnResume.classList.toggle('hidden', type === 'loading' || type === 'active');
 
@@ -429,7 +429,7 @@ function triggerArrival() {
   saveGameState();
   isTransitioning = false;
 
-  showToast('¡Correcto! Aquí tienes la siguiente pista.', 'success');
+  showToast('Correcto. Aquí tienes la siguiente pista.', 'success');
 }
 
 function launchConfetti() {
@@ -487,7 +487,7 @@ async function resetProgress() {
   // Resetear UI
   document.getElementById('distance-value').textContent = '–';
   document.getElementById('distance-value').classList.remove('near', 'very-near');
-  document.getElementById('gps-indicator').classList.remove('active', 'pulse', 'loading', 'error');
+  document.getElementById('gps-indicator').classList.remove('active', 'loading', 'error');
   document.getElementById('gps-label').textContent = 'Esperando ubicación...';
   document.getElementById('gps-value').textContent = 'Activa la ubicación de tu dispositivo';
 

@@ -11,13 +11,11 @@ function createCluePreview(root) {
       <span class="form-label">Vista previa del jugador</span>
       <button type="button" class="btn btn-sm btn-outline preview-relock hidden">Volver a bloquear</button>
     </div>
-    <p class="preview-empty">Escribe una pista o añade una foto para ver cómo quedará.</p>
+    <p class="preview-empty">Escribe una pista o añade una foto.</p>
     <div class="clue-card hidden"></div>
-    <p class="preview-hint hidden" aria-live="polite"></p>
   `;
   const empty = root.querySelector('.preview-empty');
   const card = root.querySelector('.clue-card');
-  const hint = root.querySelector('.preview-hint');
   const relock = root.querySelector('.preview-relock');
 
   let loc = {};
@@ -31,11 +29,6 @@ function createCluePreview(root) {
     empty.classList.toggle('hidden', hasContent);
     card.classList.toggle('hidden', !hasContent);
     relock.classList.toggle('hidden', !loc.password || !unlocked);
-    hint.classList.toggle('hidden', !loc.password);
-    hint.textContent = locked
-      ? 'Así la verá al llegar a ella. Prueba la contraseña para ver la pista desbloqueada.'
-      : 'Pista desbloqueada: es lo que verá tras acertar la contraseña.';
-
     // La tarjeta bloqueada solo depende de la contraseña. No repintarla si no
     // cambia evita borrar lo que se está tecleando en la prueba.
     const state = JSON.stringify(locked ? [loc.password] : [loc.pista, loc.foto, loc.password]);

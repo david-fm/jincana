@@ -19,25 +19,12 @@
   <div class="app-container admin-page">
     <header class="app-header">
       <h1>Jincana</h1>
-      <p>Crea y organiza las localizaciones de tu jincana</p>
     </header>
 
     <nav class="nav-tabs">
       <a href="index.html" class="nav-tab">Jugar</a>
       <a href="admin.html" class="nav-tab active">Crear</a>
     </nav>
-
-    <!-- Estadísticas -->
-    <div class="admin-stats" id="admin-stats">
-      <div class="stat-item">
-        <div class="stat-value" id="stat-count">0</div>
-        <div class="stat-label">Localizaciones</div>
-      </div>
-      <div class="stat-item">
-        <div class="stat-value" id="stat-distance">–</div>
-        <div class="stat-label">Distancia total</div>
-      </div>
-    </div>
 
     <div class="admin-layout">
       <div class="admin-side">
@@ -55,7 +42,7 @@
             <input type="hidden" id="loc-id">
             <div class="form-group">
               <label class="form-label" for="loc-pista">Pista</label>
-              <textarea class="form-textarea" id="loc-pista" rows="3" placeholder="Escribe la pista que guiará al jugador a esta localización..."></textarea>
+              <textarea class="form-textarea" id="loc-pista" rows="3"></textarea>
             </div>
             <!-- Foto de la pista (js/photos.js) -->
             <div class="form-group" id="photo-field"></div>
@@ -72,7 +59,7 @@
             </div>
             <div class="form-group">
               <label class="form-label" for="loc-password">Contraseña de la pista (opcional)</label>
-              <input type="text" class="form-input" id="loc-password" placeholder="Deja vacío si no requiere contraseña">
+              <input type="text" class="form-input" id="loc-password">
             </div>
             <!-- Vista previa de la pista (js/preview.js) -->
             <div id="clue-preview"></div>
@@ -104,9 +91,7 @@
           <div class="card-title">Localizaciones</div>
           <div class="locations-list" id="locations-list">
             <div class="list-empty">
-              <div class="list-empty-icon">📍</div>
-              <p>Aún no has añadido localizaciones</p>
-              <p class="mt-1" style="font-size: 0.85rem;">Haz clic en el mapa y rellena los datos</p>
+              <p>Haz clic en el mapa para añadir la primera localización.</p>
             </div>
           </div>
         </div>

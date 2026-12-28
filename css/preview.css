@@ -19,8 +19,7 @@
   overflow-wrap: anywhere;
 }
 
-.preview-empty,
-.preview-hint {
+.preview-empty {
   font-size: 0.85rem;
   color: var(--color-text-secondary);
 }
@@ -30,10 +29,6 @@
   text-align: center;
   border: 1.5px dashed var(--color-border-strong);
   border-radius: var(--radius-md);
-}
-
-.preview-hint {
-  margin-top: 0.5rem;
 }
 
 .preview-dialog {

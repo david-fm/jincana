@@ -16,7 +16,6 @@
   <div class="app-container">
     <header class="app-header">
       <h1>Jincana</h1>
-      <p>Sigue las pistas y encuentra las localizaciones</p>
     </header>
 
     <nav class="nav-tabs">
@@ -26,14 +25,11 @@
 
     <!-- Pantalla de importación -->
     <div class="import-screen" id="import-screen">
-      <div class="import-icon">📂</div>
       <div class="import-title">Importa tu jincana</div>
-      <div class="import-subtitle">Carga el archivo <code>.jincana</code> que has creado para comenzar la aventura</div>
 
       <div class="file-drop-zone" id="file-drop-zone">
         <div class="file-drop-zone-text">
-          <strong>Haz clic aquí</strong> o arrastra el archivo<br>
-          <span style="font-size: 0.8rem; opacity: 0.7;">Soporta archivos .jincana y .json</span>
+          <strong>Elige un archivo .jincana</strong> o arrástralo aquí
         </div>
       </div>
       <input type="file" id="file-input" accept=".jincana,.json" style="display: none;">
@@ -87,9 +83,8 @@
 
     <!-- Pantalla de victoria -->
     <div class="victory-screen" id="victory-screen">
-      <div class="victory-icon">🏆</div>
-      <div class="victory-title">¡Jincana completada!</div>
-      <div class="victory-text">Has encontrado todas las localizaciones. ¡Enhorabuena!</div>
+      <div class="victory-title">Jincana completada</div>
+      <div class="victory-text">Has encontrado todas las localizaciones.</div>
       <button class="btn btn-primary btn-lg" onclick="resetProgress()">Jugar de nuevo</button>
     </div>
   </div>

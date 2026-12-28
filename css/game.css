@@ -116,16 +116,6 @@
 .gps-indicator.loading { background: var(--color-warning); }
 .gps-indicator.error { background: var(--color-danger); }
 
-.gps-indicator.pulse {
-  animation: gpsPulse 2s infinite;
-}
-
-@keyframes gpsPulse {
-  0% { box-shadow: 0 0 0 0 rgb(15 122 85 / 0.4); }
-  70% { box-shadow: 0 0 0 10px rgb(15 122 85 / 0); }
-  100% { box-shadow: 0 0 0 0 rgb(15 122 85 / 0); }
-}
-
 .gps-info {
   flex: 1;
   min-width: 0;
@@ -209,7 +199,7 @@
 
 .victory-title {
   font-size: 1.75rem;
-  font-weight: 800;
+  font-weight: 600;
   color: var(--color-text);
   margin-bottom: 0.5rem;
 }

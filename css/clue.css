@@ -9,14 +9,6 @@
   overflow: hidden;
 }
 
-.clue-label {
-  font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  margin-bottom: 0.75rem;
-  font-weight: 600;
-}
-
 .clue-text {
   font-family: var(--font-display);
   text-wrap: pretty;
@@ -29,16 +21,9 @@
 }
 
 .clue-password-prompt {
-  margin-top: 1.5rem;
   text-align: center;
   position: relative;
   z-index: 1;
-}
-
-.clue-lock-icon {
-  font-size: 2rem;
-  margin-bottom: 0.75rem;
-  opacity: 0.9;
 }
 
 .clue-password-label {

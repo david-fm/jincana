@@ -328,12 +328,6 @@ h1, h2, .card-title, .modal-title, .import-title, .game-title, .victory-title {
   color: var(--color-text-secondary);
 }
 
-.list-empty-icon {
-  font-size: 3rem;
-  margin-bottom: 1rem;
-  opacity: 0.5;
-}
-
 /* Utilidades */
 .hidden { display: none !important; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -354,10 +348,6 @@ h1, h2, .card-title, .modal-title, .import-title, .game-title, .victory-title {
 @keyframes fadeIn {
   from { opacity: 0; transform: translateY(10px); }
   to { opacity: 1; transform: translateY(0); }
-}
-
-.animate-fade-in {
-  animation: fadeIn 0.3s ease forwards;
 }
 
 /* Modal */

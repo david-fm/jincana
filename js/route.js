@@ -416,7 +416,6 @@
 
     renderSummary(points, legs, total, hasDraft);
     renderLegs(legs);
-    renderStat(total, hasDraft);
     drawRoute(legs);
   }
 
@@ -445,7 +444,7 @@
     if (legs.length) {
       if (mode === 'transit') {
         const when = new Date(departure).toLocaleString('es-ES', { weekday: 'short', hour: '2-digit', minute: '2-digit' });
-        notes.push(`<p>Sin hora fija: se calcula saliendo ahora (${when}). Los tiempos incluyen esperas y cambian según la hora y el día.</p>`);
+        notes.push(`<p>Saliendo ahora (${when}), con esperas incluidas.</p>`);
       } else {
         notes.push(`<p>Solo desplazamiento, sin contar el tiempo en cada localización${mode === 'car' ? ' ni el tráfico' : ''}.</p>`);
       }
@@ -466,7 +465,7 @@
       const approx = leg.status === 'estimate' ? '≈ ' : '';
       const value = leg.status === 'pending'
         ? '…'
-        : `${approx}${formatDuration(leg.duration)} · ${approx}${formatDistance(leg.distance)}`;
+        : `<span>${approx}${formatDuration(leg.duration)}</span><span>${approx}${formatDistance(leg.distance)}</span>`;
       const classes = ['route-leg', leg.draft ? 'draft' : '', leg.status, i === selectedLeg ? 'selected' : ''].join(' ');
       const detail = leg.status === 'estimate' ? 'Estimación' : leg.steps;
       return `<li class="${classes}" data-leg="${i}">
@@ -478,22 +477,6 @@
         ${link(googleUrl(leg.a, leg.b), 'Google Maps ↗')}
       </li>`;
     }).join('');
-  }
-
-  /** La cifra de cabecera es la misma que la del panel. */
-  function renderStat(total, hasDraft) {
-    const value = document.getElementById('stat-distance');
-    if (!value) return;
-    value.textContent = total ? `${total.estimated ? '≈ ' : ''}${formatDistance(total.distance)}` : '–';
-    const label = value.nextElementSibling;
-    if (!label) return;
-    let text = 'Distancia total';
-    if (total) {
-      text = `Distancia ${MODES[mode].label.toLowerCase()}`;
-      if (total.estimated) text += ' (estimada)';
-      if (hasDraft) text += ' · con punto sin guardar';
-    }
-    label.textContent = text;
   }
 
   function drawRoute(legs) {

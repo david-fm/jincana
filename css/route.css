@@ -133,6 +133,12 @@
   cursor: pointer;
 }
 
+.route-leg-value {
+  display: flex;
+  gap: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
 .route-leg-name {
   font-weight: 600;
 }

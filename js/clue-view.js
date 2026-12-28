@@ -17,14 +17,14 @@ function renderClueCard(card, loc, options = {}) {
     return node;
   };
 
-  card.replaceChildren(el('div', 'clue-label', 'Pista actual'));
+  card.replaceChildren();
 
   if (loc.password && !options.unlocked) {
     const prompt = el('form', 'clue-password-prompt');
     const row = el('div', 'clue-password-input-row');
     const input = el('input', 'clue-password-input');
     input.type = 'password';
-    input.placeholder = 'Introduce la contraseña';
+    input.placeholder = 'Contraseña';
     input.setAttribute('aria-label', 'Contraseña de la pista');
     const button = el('button', 'btn btn-sm btn-clue-unlock', 'Desbloquear');
     button.type = 'submit';
@@ -41,12 +41,8 @@ function renderClueCard(card, loc, options = {}) {
       }
     });
 
-    const lockIcon = el('div', 'clue-lock-icon');
-    lockIcon.innerHTML = icon('lock');
-
     row.append(input, button);
     prompt.append(
-      lockIcon,
       el('div', 'clue-password-label', 'Esta pista está protegida'),
       row,
       error

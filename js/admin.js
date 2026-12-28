@@ -204,9 +204,7 @@ function renderLocationsList() {
   if (locations.length === 0) {
     container.innerHTML = `
       <div class="list-empty">
-        <div class="list-empty-icon">📍</div>
-        <p>Aún no has añadido localizaciones</p>
-        <p class="mt-1" style="font-size: 0.85rem;">Haz clic en el mapa y rellena los datos</p>
+        <p>Haz clic en el mapa para añadir la primera localización.</p>
       </div>
     `;
     clearMapLayers(adminMap);
@@ -218,7 +216,7 @@ function renderLocationsList() {
   container.innerHTML = '';
   sorted.forEach((loc, index) => {
     const item = document.createElement('div');
-    item.className = 'location-item animate-fade-in';
+    item.className = 'location-item';
     item.setAttribute('draggable', 'true');
     item.dataset.id = loc.id;
     item.innerHTML = `
@@ -226,7 +224,7 @@ function renderLocationsList() {
       ${loc.foto ? `<img class="location-thumb" src="${loc.foto}" alt="" draggable="false">` : ''}
       <div class="location-content">
         <div class="location-pista" title="${escapeHtml(loc.pista)}">${escapeHtml(loc.pista || 'Pista con foto')}</div>
-        <div class="location-meta">${loc.lat.toFixed(5)}, ${loc.lng.toFixed(5)} · Radio: ${loc.radio_metros}m${loc.password ? ` · ${icon('lock')}<span class="sr-only">Con contraseña</span>` : ''}</div>
+        <div class="location-meta"><span>Radio ${loc.radio_metros} m</span>${loc.password ? `<span>${icon('lock')}<span class="sr-only">Con contraseña</span></span>` : ''}</div>
       </div>
       <div class="location-actions">
         <button class="btn btn-ghost" title="Vista previa" aria-label="Vista previa" onclick="previewLocation('${loc.id}')">${icon('eye')}</button>
@@ -332,8 +330,6 @@ function refreshMapMarkers() {
 
 function updateStats() {
   notifyLocationsChanged();
-  document.getElementById('stat-count').textContent = locations.length;
-  // #stat-distance lo pinta js/route.js con la distancia de la ruta
 }
 
 /* ============================================
